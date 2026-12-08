@@ -39,13 +39,16 @@
     'slot': '2026-11-21', 'streaks-trainer': '2026-11-13', 'token-guard': '2026-11-13', 'token-scan': '2026-11-13'
   };
   var STARTER = {
-    'paper-grader-screen': { line: 1, shot: 'img/panel-simulated.jpg', fig: '314', find: '314', cap: 'drawing files decoded' },
-    'slot':           { line: 1, shot: 'img/slot-link.jpg', fig: '28 of 28', find: '28 of 28', cap: 'linked-play checks passed, handheld to handheld by radio' },
-    'claude-phone':   { line: 1, shot: 'img/claude-phone.jpg', fig: '6 s', find: '6 seconds', cap: 'from my reply on the phone to the answer starting' },
-    'paper-grader':   { line: 1, shot: null, fig: '0', find: 'changed 0 times', cap: 'changes to the student\u2019s own writing' },
-    'family-tree-3d': { line: 1, shot: 'img/family-tree-3d.jpg', fig: '1 MB', find: 'about 1 MB', cap: 'one page with the whole tree, no internet needed' },
-    'claim-ledger':   { line: 1, shot: null, fig: '517', find: '517 statements', cap: 'statements checked in one report, none skipped' }
+    'paper-grader-screen': { line: 1, shot: 'img/studio-paper.webp', exhibit: 'paper', anchor: 'screen', fig: '314', find: '314', cap: 'drawing files decoded' },
+    'paper-grader':       { line: 1, shot: 'img/studio-grader.webp', exhibit: 'grader', anchor: 'grader-3d', fig: '0', find: 'changed 0 times', cap: 'changes to the student’s own writing' },
+    'claude-phone':       { line: 1, shot: 'img/studio-phone.webp', exhibit: 'phone', anchor: 'phone-3d', fig: '6 s', find: '6 seconds', cap: 'from my reply on the phone to the answer starting' },
+    'family-tree-3d':     { line: 1, shot: 'img/studio-family.webp', exhibit: 'family', anchor: 'family-3d', fig: '1 MB', find: 'about 1 MB', cap: 'one offline page with the whole tree' },
+    'claim-ledger':       { line: 1, shot: 'img/studio-ledger.webp', exhibit: 'ledger', anchor: 'ledger-3d', fig: '517', find: '517 statements', cap: 'statements checked in one report' },
+    'slot':               { line: 1, shot: 'img/studio-slot.webp', exhibit: 'slot', anchor: 'radio-3d', fig: '28 of 28', find: '28 of 28', cap: 'direct-radio checks passed' }
   };
+  function exhibitLink(project, starter) {
+    return project.href.split('#')[0] + '#' + starter.anchor;
+  }
   /* the hero's three figures, in this order, taken from the page's own facts list by their figures */
   var HERO_FIGS = ['16', '\u2212\u2154', '13'];
   function sentences(html) { var t = plain(html).replace(/\s+/g, ' ').trim(); return t.match(/[^.!?]+[.!?]+(\s|$)/g) || [t]; }
@@ -87,13 +90,14 @@
   function film(page, label) {
     var f = el('figure', 'vh-film'), fr = el('div', 'vh-frame'), v = d.createElement('video');
     v.setAttribute('playsinline', ''); v.muted = true; v.preload = 'none'; v.width = 960; v.height = 540;
-    v.setAttribute('poster', 'img/film-' + page + '-history.jpg'); v.src = 'video/film-' + page + '-history.mp4';
+    v.setAttribute('poster', 'img/film-' + page + '-history.jpg'); var src = 'video/film-' + page + '-history.mp4';
     v.setAttribute('aria-label', label);
     fr.appendChild(v); f.appendChild(fr);
     var bar = el('div', 'vh-ctl'), play = el('button', 'vh-play', 'Play'), snd = el('button', 'vh-snd', 'Play with sound');
     play.type = snd.type = 'button';
     function sync() { play.textContent = v.paused ? 'Play' : 'Pause'; snd.textContent = v.muted ? 'Play with sound' : 'Mute'; snd.setAttribute('aria-pressed', v.muted ? 'false' : 'true'); }
-    function go() { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+    /* C8: no src until first play, so the page load makes no (aborted) media request */
+    function go() { if (!v.getAttribute('src')) v.src = src; var p = v.play(); if (p && p.catch) p.catch(function () {}); }
     play.addEventListener('click', function () { if (v.paused) go(); else v.pause(); });
     snd.addEventListener('click', function () { if (v.muted) { v.muted = false; if (v.currentTime > 0.5) v.currentTime = 0; go(); } else v.muted = true; sync(); });
     v.addEventListener('click', function () { if (v.paused) go(); else v.pause(); });
@@ -158,7 +162,7 @@
       var tt = q('.theme-toggle', top), lp = q('.look-pick', top), mt = q('.motion-toggle', foot);
       if (tt) tools.appendChild(tt);
       if (mt && mt.parentNode !== tools) tools.insertBefore(mt, tools.firstChild);
-      if (lp) tools.appendChild(lp);
+      /* Dec 7 2026, Ryan: the Style picker stays in the top bar so the four 3D designs are one click away. */
       return !!lp;
     }
     if (!gather() && W.MutationObserver) {
@@ -169,6 +173,7 @@
 
   /* ================================ home ================================ */
   function homePage(main) {
+    var gallery = q('#studio-gallery-template');
     var H = {
       h1: q('.lead-hero h1'), sub: q('.hero-sub'), mail: q('.hero-mail'), film: q('.hero-film'), facts: [],
       ver: q('.hx-ver'), brand: q('.topbar .brand'), featuredH: q('.leads-head h2'), workH: q('#work .section-head h2'), howH: q('#how .section-head h2'),
@@ -203,7 +208,7 @@
     var cache = {};
     function fetchRec(p) {
       if (p.rules) return Promise.resolve(p);
-      if (!W.fetch || !W.DOMParser) return Promise.resolve(p);
+      if (!W.fetch || !W.DOMParser || W.location.protocol === 'file:') return Promise.resolve(p);
       if (!cache[p.page]) cache[p.page] = fetch(p.href).then(function (res) { return res.ok ? res.text() : ''; }).then(function (t) {
         var doc = new DOMParser().parseFromString(t, 'text/html'), dl = q('.hx-log dl', doc);
         return dl ? { rules: items(logRow(dl, 'My rules')), tested: items(logRow(dl, 'I tested')) } : { rules: [], tested: [] };
@@ -218,7 +223,7 @@
 
     /* the claim: a selectable object; selected at load, its record is the site's */
     var hero = el('section', 'vh-hero vh-obj'); hero.setAttribute('tabindex', '-1'); hero.setAttribute('aria-label', plain(H.h1.innerHTML));
-    hero.appendChild(H.h1); hero.appendChild(H.sub);
+    hero.appendChild(gallery ? el('h2', null, H.h1.innerHTML) : H.h1); hero.appendChild(H.sub);
     var hs3 = el('ul', 'vh-stats');
     HERO_FIGS.forEach(function (fig) {
       var f = H.facts.filter(function (x) { return plain(x.b).replace(/\s+/g, '') === fig; })[0];
@@ -235,7 +240,17 @@
     function record(p) {
       var rec = el('div', 'vh-rec');
       rec.appendChild(crumb([BRAND, p.group], p.name, p.href));
-      rec.appendChild(film(p.page, 'Narrated film: ' + plain(p.name)));
+      var starter = STARTER[p.page];
+      if (starter && starter.exhibit) {
+        var object = el('studio-project-preview');
+        object.dataset.project = starter.exhibit;
+        object.dataset.poster = starter.shot;
+        object.dataset.alt = '3D model for ' + plain(p.name);
+        object.dataset.href = exhibitLink(p, starter);
+        rec.appendChild(object);
+      } else {
+        rec.appendChild(film(p.page, 'Narrated film: ' + plain(p.name)));
+      }
       var spot = el('div');
       rec.appendChild(spot);
       function fill() {
@@ -276,13 +291,16 @@
 
     /* an inline record beneath a plate, for phones */
     function opener(plate, p) {
-      var b = el('button', 'vh-more', 'Show the record'), spot = el('div', 'vh-inline'), built = false;
+      var isExhibit = STARTER[p.page] && STARTER[p.page].exhibit;
+      var openLabel = isExhibit ? 'Show project preview' : 'Show the record';
+      var closeLabel = isExhibit ? 'Hide project preview' : 'Hide the record';
+      var b = el('button', 'vh-more', openLabel), spot = el('div', 'vh-inline'), built = false;
       b.type = 'button'; b.setAttribute('aria-expanded', 'false');
       b.addEventListener('click', function () {
         if (!built) { spot.appendChild(record(p)); built = true; }
         var open = !spot.hasAttribute('data-open');
         if (open) spot.setAttribute('data-open', ''); else { spot.removeAttribute('data-open'); qa('video', spot).forEach(function (v) { v.pause(); }); }
-        b.textContent = open ? 'Hide the record' : 'Show the record'; b.setAttribute('aria-expanded', open ? 'true' : 'false');
+        b.textContent = open ? closeLabel : openLabel; b.setAttribute('aria-expanded', open ? 'true' : 'false');
       });
       plate.appendChild(b); plate.appendChild(spot);
     }
@@ -302,6 +320,12 @@
       var own = plain(p.what) + ' ' + p.now;
       if (S.fig && own.indexOf(S.find) >= 0) tx.appendChild(el('p', 'vh-pnum', '<b>' + S.fig + '</b> ' + S.cap));
       pl.appendChild(tx);
+      if (S.exhibit) {
+        var visit = el('a', 'studio-card-link', 'Open in 3D →');
+        visit.href = exhibitLink(p, S);
+        visit.setAttribute('aria-label', 'Open ' + plain(p.name) + ' in 3D');
+        pl.appendChild(visit);
+      }
       hook(pl, p.page, function () { return record(p); });
       opener(pl, p);
       stars.appendChild(pl);
@@ -337,7 +361,9 @@
     cv.appendChild(sel);
 
     app.appendChild(cv); app.appendChild(insp);
-    var wrap = el('div', 'wrap vh-wrap'); wrap.appendChild(app);
+    var wrap = el('div', 'wrap vh-wrap');
+    if (gallery) wrap.appendChild(gallery.content.cloneNode(true));
+    wrap.appendChild(app);
     main.replaceChildren(wrap);
 
     /* keyboard: up and down move the selection between objects while one has focus; Escape goes back to the claim */
@@ -448,6 +474,21 @@
     placeToc(); onWide(placeToc);
 
     app.appendChild(chead); app.appendChild(insp); app.appendChild(doc);
+    var exhibit = q(':scope > .pp-lab', doc);
+    if (exhibit) {
+      app.classList.add('vh-with-screen-lab');
+      var tail = exhibit;
+      while (tail) {
+        var next = tail.nextElementSibling;
+        if (tail.matches('.pp-lab')) app.appendChild(tail);
+        else {
+          var notes = q(':scope > .vh-screen-notes:last-child', app);
+          if (!notes) { notes = el('div', 'vh-doc vh-screen-notes'); app.appendChild(notes); }
+          notes.appendChild(tail);
+        }
+        tail = next;
+      }
+    }
     main.replaceChildren(app);
     stick(insp);
   }

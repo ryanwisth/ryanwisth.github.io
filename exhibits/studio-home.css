@@ -1,0 +1,564 @@
+/* Homepage exhibit shelf. Case studies use the same stage palette. */
+html[data-look="history"]:not(#_):not(#_) #main .vh-app {
+  --studio-stage: #e9dfdb;
+  --studio-steel: #78667e;
+  --studio-shadow: #3d233f20;
+}
+html[data-look="history"]:not(#_):not(#_) #main .vh-app > .vh-insp {
+  border-radius: 10px;
+  box-shadow: 0 13px 32px -19px var(--studio-shadow);
+}
+html[data-look="history"]:not(#_):not(#_) #main .vh-insp .vh-ihead {
+  background: color-mix(in srgb, var(--vh-panel) 93%, var(--studio-steel));
+  border-radius: 10px 10px 0 0;
+}
+html[data-look="history"]:not(#_):not(#_) #main #featured .vh-star {
+  border-radius: 8px;
+  background: var(--vh-panel);
+  box-shadow: 0 9px 21px -18px #142b23;
+}
+html[data-look="history"]:not(#_):not(#_) #main #featured .vh-star .vh-poster {
+  background: var(--studio-stage);
+  aspect-ratio: 8 / 5;
+  border-radius: 6px;
+}
+html[data-look="history"]:not(#_):not(#_) #main #featured .vh-star .vh-poster img {
+  display: block;
+  object-fit: cover;
+  object-position: center;
+}
+html[data-look="history"]:not(#_):not(#_) #main .vh-star > .studio-card-link {
+  align-self: flex-start;
+  margin-top: auto;
+  padding: 9px 0 2px;
+  color: var(--vh-green);
+  font: 650 13px/1.35 var(--vh-body, system-ui);
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1.2px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .vh-stars .vh-pnum {
+  border-color: color-mix(in srgb,var(--vh-edge) 80%,var(--studio-steel));
+}
+
+studio-project-preview { display: block; min-width: 0; }
+studio-project-preview [hidden] { display: none!important; }
+.studio-object {
+  position: relative;
+  display: block;
+  aspect-ratio: 8 / 5;
+  overflow: hidden;
+  isolation: isolate;
+  border: 1px solid #a1909a;
+  border-radius: 6px;
+  background: radial-gradient(ellipse at 48% 25%, #f7ede4 0%, #d1c1bd 58%, #807383 135%);
+}
+.studio-object :is(img,canvas) {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.studio-object img { object-fit: cover; }
+.studio-object canvas { cursor: grab; touch-action: pan-y; }
+.studio-object canvas.is-dragging { cursor: grabbing; }
+.studio-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 9px;
+}
+.studio-actions :is(a,button) {
+  margin: 0;
+  display: inline-flex;
+  align-items: center;
+  min-height: 36px;
+  padding: 6px 11px;
+  border: 1px solid var(--vh-edge,#90a499);
+  border-radius: 5px;
+  background: var(--vh-panel,#fff);
+  color: var(--vh-ink,#163f34);
+  font: 650 13px/1.2 var(--vh-body,system-ui);
+  cursor: pointer;
+  text-decoration: none;
+}
+.studio-actions a {
+  background-color: var(--vh-green,#235b4a);
+  border-color: var(--vh-green,#235b4a);
+  color: var(--vh-panel,#fff);
+}
+.studio-actions :is(a,button):hover { border-color: var(--vh-green,#235b4a); }
+.studio-object canvas:focus-visible,
+.studio-actions :is(a,button):focus-visible {
+  outline: 2px solid var(--vh-green,#235b4a);
+  outline-offset: -2px;
+}
+.studio-note {
+  margin: 6px 0 0;
+  color: var(--vh-muted,#457260);
+  font: 500 12px/1.3 var(--vh-body,system-ui);
+}
+
+html[data-look="history"]:not(#_):not(#_) #main .studio-actions > a {
+  color: #f6faf3;
+  background: #673d56;
+  border-color: #673d56;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-actions > a:hover {
+  color: white;
+  background: #473148;
+}
+studio-project-preview[data-project="grader"] .studio-object { background: radial-gradient(ellipse at 48% 25%, #f8f6e9, #dcc5bb 65%, #99818a 140%); }
+studio-project-preview[data-project="phone"] .studio-object { background: radial-gradient(ellipse at 48% 25%, #ebedf7, #b9c1d9 65%, #767890 140%); }
+studio-project-preview[data-project="family"] .studio-object { background: radial-gradient(ellipse at 48% 25%, #f9eadb, #dbc2ad 65%, #92737a 140%); }
+studio-project-preview[data-project="ledger"] .studio-object { background: radial-gradient(ellipse at 48% 25%, #f5eedb, #d0c9af 65%, #827d6b 140%); }
+studio-project-preview[data-project="slot"] .studio-object { background: radial-gradient(ellipse at 48% 25%, #f0f1e5, #c6bace 65%, #817488 140%); }
+
+html[data-look="history"]:not(#_):not(#_) #main .vh-star > .studio-card-link {
+  position: relative;
+  z-index: 2;
+}
+
+/* The overview is an architectural scene with labels anchored to its plinths. */
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery {
+  display: block;
+  margin: 37px 0 34px;
+  scroll-margin-top: 16px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-head {
+  display: grid;
+  grid-template-columns: 1.2fr .8fr;
+  gap: 16px 36px;
+  align-items: end;
+  margin-bottom: 17px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery h1 {
+  margin: 0;
+  font: 600 clamp(40px, 6.5vw, 84px)/.92 var(--vh-head);
+  letter-spacing: -.057em;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-head p {
+  justify-self: end;
+  max-width: 37ch;
+  line-height: 1.45;
+  margin: 0;
+  color: var(--vh-muted);
+}
+.studio-gallery-room {
+  position: relative;
+  border: 1px solid #82716f;
+  background: radial-gradient(ellipse at 31% 20%, #e4d1be, #a599a4 125%);
+  overflow: hidden;
+  isolation: isolate;
+  border-radius: 6px;
+  display: grid;
+  align-content: end;
+  height: clamp(440px, 52vw, 611px);
+}
+.studio-gallery-poster { position: absolute; inset: 0; pointer-events: none; }
+.studio-gallery-poster img { width: 100%; height: 100%; object-fit: cover; }
+.studio-gallery[data-live] .studio-gallery-poster { display: none; }
+.studio-gallery-room canvas {
+  display: block;
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.studio-gallery:not([data-live]) canvas { visibility: hidden; }
+.studio-gallery-room canvas.is-over-exhibit { cursor: pointer; }
+.studio-gallery-room canvas.is-dragging { cursor: grabbing; }
+.studio-gallery-room canvas:focus-visible { outline-offset: -3px; }
+.studio-gallery-signs {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px;
+  margin: 0 14px 14px;
+  pointer-events: none;
+}
+.studio-gallery[data-live] .studio-gallery-signs { position: absolute; inset: 0; margin: 0; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-signs a {
+  display: inline-flex;
+  position: relative;
+  align-items: center;
+  min-height: 30px;
+  gap: 8px;
+  padding: 5px 10px;
+  background: #f3e8ddf7;
+  color: #2d2532;
+  border: 1px solid #9d8780;
+  border-radius: 3px;
+  box-shadow: 0 5px 13px #3b26352b;
+  font: 650 14px/1.1 var(--vh-body, system-ui, sans-serif);
+  white-space: nowrap;
+  text-decoration: none;
+  pointer-events: auto;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-live] .studio-gallery-signs a {
+  position: absolute;
+  transform: translate(-50%, -36%);
+}
+.studio-gallery-signs a::after { content: "→"; font-family: system-ui, sans-serif; opacity: .64; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-signs a:is(:hover,:focus-visible,.active) {
+  background: #382942;
+  border-color: #382942;
+  color: #fff5ec;
+}
+.studio-gallery-status {
+  position: relative;
+  grid-row: 1;
+  justify-self: start;
+  margin: 8px 14px;
+  padding: 4px 8px;
+  color: #322737;
+  background: #f3e8dd;
+  border-radius: 3px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-foot {
+  margin-top: 6px;
+  display: flex;
+  gap: 8px 16px;
+  align-items: center;
+  justify-content: space-between;
+  color: var(--vh-muted);
+  border-bottom: 1px solid var(--vh-line);
+  min-height: 44px;
+}
+.studio-gallery-foot p { margin: 0; font-size: 13px; }
+.studio-gallery:not([data-live]) .studio-gallery-foot { display: none !important; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-foot button {
+  color: var(--vh-ink);
+  background: var(--vh-panel);
+  border: 1px solid var(--vh-line);
+  border-radius: 3px;
+  font: 550 12px/1 var(--vh-body, system-ui);
+  padding: 7px 9px;
+  min-height: 30px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+@media (max-width: 815px) {
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery { margin-top: 27px; }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-head {
+    grid-template-columns: 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-head p { justify-self: start; font-size: 15px; }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-signs a { font-size: 12px; min-height: 32px; padding: 5px 6px; gap: 3px; }
+}
+@media (max-width: 741px) {
+  .studio-gallery-room { height: clamp(570px, 153vw, 760px); }
+}
+
+
+.studio-gallery [hidden] { display: none !important; }
+.studio-gallery-room.pp-lab-stage::before { content: none; }
+.studio-gallery[data-mode="lesson"] .studio-gallery-room {
+  border-radius: 6px 6px 0 0;
+  border-bottom-color: #635465;
+}
+.studio-gallery:is([data-mode="entering"],[data-mode="returning"]) canvas { cursor: default; }
+.studio-gallery:not([data-mode="gallery"]):is([data-mode]) .studio-gallery-foot { display: none !important; }
+.studio-gallery-room .pp-lab-callouts { position: absolute; inset: 0; }
+.studio-gallery-room .pp-lab-flat { z-index: 2; }
+.studio-gallery-room .pp-lab-grip { z-index: 3; }
+.studio-gallery-lesson-bar {
+  position: absolute;
+  z-index: 4;
+  top: clamp(8px, 1.2vw, 15px);
+  left: clamp(8px, 1.2vw, 15px);
+  right: clamp(8px, 1.2vw, 15px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2,
+.studio-gallery-lesson-bar button,
+.studio-lesson-controls-link {
+  color: #fff3eb;
+  background: #302738f2;
+  border: 1px solid #f4ded48c;
+  border-radius: 4px;
+  line-height: 1.2;
+  margin: 0;
+  padding: 8px 11px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2 {
+  font: 650 clamp(14px, 1.25vw, 19px)/1.2 var(--vh-body, system-ui);
+}
+.studio-gallery-lesson-bar button,
+.studio-lesson-controls-link {
+  pointer-events: auto;
+  cursor: pointer;
+  min-height: 36px;
+  font: 650 13px/1.2 var(--vh-body, system-ui);
+}
+.studio-lesson-controls-link {
+  position: absolute;
+  z-index: 4;
+  bottom: 9px;
+  right: 9px;
+}
+.studio-gallery-lesson-bar button:is(:hover,:focus-visible),
+.studio-lesson-controls-link:is(:hover,:focus-visible) { background: #623e56; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery .studio-lesson-reader {
+  width: 100%;
+  margin: 0;
+  border-radius: 0 0 6px 6px;
+  scroll-margin-top: 8px;
+}
+.studio-lesson-index {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 24px 10px;
+  color: var(--lab-muted);
+  font: 650 13px/1.3 var(--vh-body, system-ui);
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-lesson-index a { color: var(--lab-teal); }
+@media (max-width: 720px) {
+  .studio-lesson-index { padding-inline: 12px; }
+  .studio-gallery-room .pp-lab-stage-note { display: none; }
+}
+.studio-lesson-index { gap: 7px 14px; }
+.studio-lesson-index [data-gallery-case-study] { margin-inline-start: auto; }
+.studio-lesson-index .studio-reader-back { min-height: 30px; padding-inline: 7px; }
+
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:is([data-mode="entering"],[data-mode="lesson"]) .studio-gallery-head { display:none; }
+.studio-lesson-reader .pp-lab-chapters { display:none; }
+.studio-lesson-reader .pp-lab-select-label {
+  display:flex;
+  gap:10px;
+  align-items:center;
+  font:600 13px system-ui,sans-serif;
+}
+.studio-lesson-reader .pp-lab-select-label select { flex:1; min-width:0; }
+.studio-lesson-reader .pp-lab-nav { padding:14px 18px 0; }
+.studio-lesson-reader .pp-lab-reader { padding:16px 18px; }
+.studio-lesson-reader .studio-lesson-index { padding:10px 18px; flex-wrap:wrap; }
+.studio-lesson-reader .pp-lab-commands button { font-size:12px; padding-inline:9px; }
+.studio-lesson-reader .pp-lab-controls { min-width:0; }
+.studio-lesson-reader .pp-lab-control input { flex-basis:100%; }
+.studio-lesson-reader .pp-lab-control { margin:14px 0 10px; }
+.studio-lesson-reader .pp-lab-modes { gap:5px; }
+.studio-lesson-reader .pp-lab-modes button { padding-inline:9px; }
+.studio-lesson-reader .pp-lab-mechanism { grid-template-columns:1fr; }
+.studio-gallery[data-mode="lesson"] .studio-gallery-room { height:clamp(410px,62dvh,770px); }
+@media (min-width: 1050px) {
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-mode] {
+    display:grid;
+    grid-template-columns:minmax(0,1fr) 0px;
+    transition:grid-template-columns .65s ease;
+  }
+  .studio-gallery-head,.studio-gallery-foot { grid-column:1/-1; }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:is([data-mode="entering"],[data-mode="lesson"]) {
+    grid-template-columns:minmax(0,1fr) clamp(296px,25vw,355px);
+  }
+  .studio-gallery:is([data-mode="entering"],[data-mode="lesson"]) .studio-gallery-room {
+    height:clamp(500px,76dvh,930px);
+    border-radius:8px 0 0 8px;
+  }
+  .studio-gallery-room .studio-lesson-controls-link,
+  .studio-gallery-room .pp-lab-stage-note,
+  .studio-lesson-reader .studio-reader-back { display:none; }
+  .studio-lesson-reader .pp-lab-reader { grid-template-columns:1fr; align-items:start; gap:20px; }
+  .studio-lesson-reader .pp-lab-copy .pp-lab-observation { min-height:4.4em; }
+  .studio-gallery [data-gallery-lesson] { min-width:0; }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery .studio-lesson-reader {
+    height:clamp(500px,76dvh,930px);
+    overflow:auto;
+    border-radius:0 8px 8px 0;
+  }
+  .studio-lesson-reader .pp-lab-nav { padding-top:4px; }
+  .studio-lesson-reader .pp-lab-modes button { font-size:12px; }
+}
+@media (prefers-reduced-motion:reduce) {
+  .studio-gallery[data-mode] { transition:none !important; }
+}
+html[data-motion="paused"] .studio-gallery[data-mode] { transition:none !important; }
+.studio-gallery .studio-gallery-room { scroll-margin-top:76px; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery { scroll-margin-top:76px; }
+.studio-lesson-reader .pp-lab-commands { display:grid; grid-template-columns:1fr 1fr; }
+.studio-lesson-reader .pp-lab-commands [data-pp-flat-toggle] { grid-column:1/-1; grid-row:3; }
+@media (max-width:1049px) {
+  .studio-gallery[data-mode="lesson"] .studio-gallery-room { height:clamp(370px,55dvh,640px); }
+  .studio-lesson-reader .pp-lab-commands { grid-template-columns:repeat(4, minmax(0,1fr)); }
+  .studio-lesson-reader .pp-lab-commands button { padding-inline:4px; }
+}
+@media (max-width:1049px) {
+  .studio-gallery[data-mode="entering"] .studio-gallery-room { height:clamp(370px,55dvh,640px); }
+  .studio-lesson-reader.pp-visual { display:flex; flex-direction:column; }
+  .studio-lesson-reader .pp-lab-reader { order:-2; padding:12px; }
+  .studio-lesson-reader .pp-lab-controls { order:-1; }
+  .studio-lesson-reader .pp-lab-nav { order:-1; padding-top:0; }
+  .studio-lesson-reader .pp-lab-control { margin:6px 0; }
+  .studio-lesson-reader[data-lesson="pixel"] .pp-lab-modes button { flex:none; }
+  .studio-lesson-reader .pp-lab-plot { max-width:350px; }
+  .studio-gallery-lesson-bar h2[data-chapter]::after { content:" · " attr(data-chapter); font-size:.9em; }
+}
+@media (max-width:520px) {
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2[data-chapter] { font-size:0; }
+  .studio-gallery-lesson-bar h2[data-chapter]::after { content:attr(data-chapter); font-size:12px; }
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:not([data-panel])[data-mode] {
+  grid-template-columns:minmax(0,1fr) 0px;
+}
+.studio-gallery:not([data-panel]) [data-gallery-lesson] { display:none; }
+.studio-gallery-room .studio-lesson-controls-link:not([hidden]) {
+  display:block; top:12px; bottom:auto; right:12px;
+}
+.studio-gallery:is([data-mode="entering"],[data-mode="lesson"]):not([data-panel]) .studio-gallery-room {
+  height:clamp(540px,calc(100dvh - 122px),1060px); border-radius:8px;
+}
+@media(max-width:620px){
+  .studio-gallery-room .studio-gallery-lesson-bar h2 { display:none; }
+  .studio-gallery-room .studio-lesson-controls-link:not([hidden]) { top:9px; right:9px; }
+  .studio-gallery[data-mode="lesson"][data-panel] .studio-gallery-room {height:max(520px,65dvh)}
+}
+
+/* ---- Dec 6 2026 visual fixes (see _review-dec06/fixlog-studio.md) ---- */
+/* M1: one room size for gallery, flight and lesson, so the canvas never
+   resizes mid-flight. The header stays in flow and fades. The reader opens
+   as an overlay drawer (C4), never resizing the canvas. */
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery,
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-mode],
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:is([data-mode="entering"],[data-mode="lesson"]),
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:not([data-panel])[data-mode] {
+  display: block; position: relative; transition: none;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery .studio-gallery-room,
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-mode] .studio-gallery-room,
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-mode][data-panel] .studio-gallery-room {
+  height: clamp(520px, calc(100dvh - 122px), 1060px);
+  border-radius: 8px;
+  border-color: #3b3537;
+  background: #111113;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery:is([data-mode="entering"],[data-mode="lesson"]) .studio-gallery-head {
+  display: grid; opacity: 0; pointer-events: none; transition: opacity .45s ease;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery .studio-gallery-head { transition: opacity .45s ease .2s; }
+@media (min-width: 1050px) {
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery [data-gallery-lesson] {
+    position: absolute; z-index: 6; right: 0; bottom: 0;
+    width: clamp(296px, 25vw, 355px);
+    height: clamp(520px, calc(100dvh - 122px), 1060px);
+    animation: studio-drawer .32s ease both;
+  }
+  html[data-look="history"]:not(#_):not(#_) #main .studio-gallery .studio-lesson-reader {
+    height: 100%; overflow: auto; border-radius: 0 8px 8px 0;
+    background: #19171bf2; backdrop-filter: blur(14px);
+    box-shadow: -18px 0 40px #00000059;
+  }
+}
+@keyframes studio-drawer { from { transform: translateX(24px); opacity: 0; } }
+/* G10: the poster cross-fades into the live canvas. */
+.studio-gallery .studio-gallery-room canvas { visibility: visible; opacity: 0; transition: opacity .3s ease; }
+.studio-gallery[data-live] .studio-gallery-room canvas { opacity: 1; }
+.studio-gallery[data-live] .studio-gallery-poster { display: block; opacity: 0; transition: opacity .3s ease .1s; }
+/* C10: a hairline progress bar instead of "Opening the 3D gallery…" text. */
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-status {
+  position: absolute; left: 0; right: 0; bottom: 0; margin: 0; padding: 0;
+  height: 2px; overflow: hidden; color: transparent; font-size: 0; background: #ffffff14; border-radius: 0;
+}
+.studio-gallery-status::after {
+  content: ""; position: absolute; inset: 0; width: 38%;
+  background: linear-gradient(90deg, transparent, #e9d8c9, transparent);
+  animation: studio-loading 1.3s ease-in-out infinite;
+}
+@keyframes studio-loading { from { transform: translateX(-100%); } to { transform: translateX(270%); } }
+/* G6/C6/MB2: names are engraved placards in the scene; the links are
+   44 px hit areas over them, visible on keyboard focus only. */
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-live] .studio-gallery-signs a {
+  min-height: 44px; min-width: 120px; justify-content: center;
+  background: transparent; border-color: transparent; box-shadow: none;
+  color: transparent; transform: translate(-50%, -50%);
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-live] .studio-gallery-signs a::after { content: none; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-live] .studio-gallery-signs a:is(:hover,.active) {
+  background: transparent; border-color: transparent; color: transparent;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery[data-live] .studio-gallery-signs a:focus-visible {
+  color: #fff6ec; background: #1c1a1dcc; border-color: #e9d8c9; outline: none;
+}
+.studio-gallery-signs a.is-offstage { visibility: hidden; }
+/* C5/S6: one quiet top strip; no bordered chips. Progress is a hairline. */
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2,
+.studio-gallery-lesson-bar button,
+.studio-gallery-room .studio-lesson-controls-link {
+  background: transparent; border-color: transparent; color: #f4ece4;
+  text-shadow: 0 1px 8px #000c, 0 0 2px #000a; padding-inline: 6px;
+}
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2 { font-weight: 600; letter-spacing: .01em; }
+html[data-look="history"]:not(#_):not(#_) #main .studio-gallery-lesson-bar h2[data-chapter]::after,
+.studio-gallery-lesson-bar h2[data-chapter]::after { content: "  /  " attr(data-chapter); font-weight: 450; opacity: .8; font-size: 1em; }
+.studio-gallery-lesson-bar button:is(:hover,:focus-visible),
+.studio-gallery-room .studio-lesson-controls-link:is(:hover,:focus-visible) { background: #ffffff1a; }
+.studio-gallery[data-mode="lesson"] .studio-gallery-room::after {
+  content: ""; position: absolute; z-index: 5; left: 0; top: 0; height: 2px;
+  width: calc(var(--lesson-progress, 0) * 100%); background: #e9c9a8b3; transition: width .5s ease;
+}
+/* C2/MB3: callouts are printed labels with a dot on the part, 13 px min. */
+.pp-lab-callouts span,
+.pp-lab-callouts span[data-tone] {
+  transform: translate(-6px, -50%);
+  padding: 0 0 0 14px; background: transparent; border: 0; border-radius: 0;
+  color: #f7efe6; text-shadow: 0 1px 6px #000d, 0 0 2px #000;
+  font: 600 clamp(13px, 1.1vw, 15px)/1.2 system-ui, sans-serif;
+}
+.pp-lab-callouts span::before {
+  content: ""; position: absolute; left: 0; top: 50%; width: 7px; height: 7px; margin-top: -3.5px;
+  border-radius: 50%; background: #f7efe6; box-shadow: 0 0 0 2px #0008;
+}
+.pp-lab-callouts span[data-side="left"] { transform: translate(calc(-100% + 6px), -50%); padding: 0 14px 0 0; }
+.pp-lab-callouts span[data-side="left"]::before { left: auto; right: 0; }
+/* C3/MB3: the one-time drag note, readable size. */
+.pp-lab-stage .pp-lab-stage-note,
+.studio-gallery-room .pp-lab-stage-note {
+  font: 600 13px/1.3 system-ui, sans-serif; color: #f7efe6;
+  background: #1c1a1dcc; backdrop-filter: blur(6px);
+}
+@media (max-width: 720px) {
+  .pp-lab-callouts span, .pp-lab-callouts span[data-tone] { font-size: 13px; }
+  .studio-gallery-room .pp-lab-stage-note { display: block; font-size: 13px; }
+}
+/* C3: the drag handle reads as a lit physical tab rather than a sticker. */
+:is(.pp-lab, .studio-gallery-room) .pp-lab-grip {
+  background: radial-gradient(circle at 40% 35%, #fff5e6, #d9a46a 55%, #7a4a2a);
+  border-color: #fff3e3; box-shadow: 0 0 14px #ffc98a99, 0 2px 6px #000a; cursor: grab;
+}
+
+/* Early click: the room says it is preparing while shaders finish warming. */
+[data-preparing] { cursor: progress; }
+[data-preparing]::before {
+  content: "Preparing…"; position: absolute; z-index: 6; left: 50%; bottom: 22px; transform: translateX(-50%);
+  font: 600 13px/1 system-ui, sans-serif; color: #f7efe6; letter-spacing: .02em;
+  padding: 8px 12px; background: #1c1a1dcc; backdrop-filter: blur(6px); border-radius: 3px;
+}
+
+/* ---- Pass 3 (Dec 6 2026, late) ---- */
+/* S6: the room is full-bleed on the Studio home: it leaves the text column and
+   spans the window edge to edge (the head and foot stay in the column). The
+   lesson drawer follows the room's right edge. main clips only the few pixels a
+   classic scrollbar would add, never the room. */
+html[data-look="history"]:not(#_):not(#_) #main { overflow-x: clip; }
+html[data-look="history"]:not(#_):not(#_) #main .vh-wrap > .studio-gallery .studio-gallery-room {
+  width: 100vw; max-width: none;
+  margin-left: calc(50% - 50vw);
+  border-radius: 0; border-left: 0; border-right: 0;
+}
+@media (min-width: 1050px) {
+  html[data-look="history"]:not(#_):not(#_) #main .vh-wrap > .studio-gallery [data-gallery-lesson] { right: calc(50% - 50vw); }
+  html[data-look="history"]:not(#_):not(#_) #main .vh-wrap > .studio-gallery .studio-lesson-reader { border-radius: 0; }
+}
+/* MB6: on phones the 3D room above already shows each starter project as an
+   object, so the starter plates drop their poster still (layout only; every
+   plate keeps its name, sentence, figure and links). */
+@media (max-width: 741px) {
+  html[data-look="history"]:not(#_):not(#_) #main .vh-star .vh-poster { display: none; }
+}

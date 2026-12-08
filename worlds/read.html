@@ -1,0 +1,17 @@
+<!doctype html>
+<html lang="en" class="rw-read rw-readpage">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Ryan Wisth</title>
+<!-- Explore + Read (Dec 7 2026): the written portfolio as the drawer shows it beside a world's home (read-drawer.js).
+     ?k=yarn|brush|wash picks the dress; the words are read from ../index.html by folio.js. -->
+<script>(function () { var k = (/[?&]k=(yarn|brush|wash)\b/.exec(location.search) || [])[1] || "yarn";
+  document.documentElement.setAttribute("data-rw", k);
+  document.write('<script src="../look.js?v=r1" data-world="' + k + '"><\/script>'); })();</script>
+<link rel="stylesheet" href="folio.css?v=r1">
+<script src="folio.js?v=r1" defer></script>
+</head>
+<body></body>
+</html>

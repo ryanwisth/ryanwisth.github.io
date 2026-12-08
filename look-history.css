@@ -3,7 +3,7 @@
    square corners (6 px only on pictures and films), Familjen Grotesk for names and headings, Atkinson Hyperlegible Next
    for reading, one deep green for links and the log's labels. Left-aligned. Each case page opens on its changelog
    (.hx-log, written by _tools/history/stamp.mjs from the page's own words and git dates) beside the film.
-   Light and dark (dark added Nov 21 2026): the same log at night, a warm dark paper, ink-light text, the green lifted;
+   Light and dark (dark added Nov 21 2026): the same log at night, a warm dark paper, ink-light text, the oxblood accent lifted;
    all of it is tokens (the --vh-* block below, swapped by the dark block after it), so every rule draws both. The
    light/dark button is a plain word ("Dark" / "Light") beside the picker.
    Written against NOTES.md section 1 (28 "default Claude" tells): no gradients, glow, shadows, blur, tinted black,
@@ -19,24 +19,24 @@
 
 /* ---------- tokens ---------- */
 html[data-look="history"]:not(#_) {
-  --vh-field: #e9ecef; --vh-ink: #14171c; --vh-panel: #ffffff; --vh-muted: #5e6672; --vh-green: #14594a; --vh-line: #d3d8dd; --vh-tint: #dce9e4;
-  --vh-bad: #9b2c1f; --vh-warn: #7a4a00; --vh-scroll: #b9c0c7; --vh-tt: "Dark"; --vh-edge: #c6cdd3;
+  --vh-field: #f1ece7; --vh-ink: #14171c; --vh-panel: #ffffff; --vh-muted: #625b66; --vh-green: #863e42; --vh-line: #d8cdc8; --vh-tint: #ebdedf;
+  --vh-bad: #9b2c1f; --vh-warn: #7a4a00; --vh-scroll: #b9c0c7; --vh-tt: "Dark"; --vh-edge: #d3c6c3;
   --vh-plate-w: 0px; --vh-plate-pad: 0px; --vh-plate-bg: var(--vh-tint);
   --vh-head: "Familjen Grotesk", "Atkinson Hyperlegible Next", sans-serif;
   --vh-body: "Atkinson Hyperlegible Next", sans-serif;
 
   /* the yarn look's tokens, pointed at this look (or emptied, for its cloth and stitches) */
-  --bg: #e9ecef; --bg-soft: #e9ecef; --text: #14171c; --muted: #5e6672; --faint: #5e6672; --line: #d3d8dd;
-  --card: #ffffff; --ink: #14171c; --accent: #14594a; --accent-2: #14594a; --accent-soft: #dce9e4; --mark-ink: #fff;
-  --sig: #14594a; --sig-ink: #14594a; --on-sig: #fff;
+  --bg: #f1ece7; --bg-soft: #f1ece7; --text: #14171c; --muted: #625b66; --faint: #625b66; --line: #d8cdc8;
+  --card: #ffffff; --ink: #14171c; --accent: #863e42; --accent-2: #863e42; --accent-soft: #ebdedf; --mark-ink: #fff;
+  --sig: #863e42; --sig-ink: #863e42; --on-sig: #fff;
   --shade: transparent; --shade-2: transparent; --shadow: none; --shadow-hover: none;
   --y-pink: #ffffff; --y-blue: #ffffff; --y-green: #ffffff; --y-yellow: #ffffff;
   --s-pink: #14171c; --s-blue: #14171c; --s-green: #14171c; --s-yellow: #14171c;
   --felt-ink: #14171c; --bead: #ffffff; --bead-ink: #14171c; --stk: transparent; --felt: transparent; --seam: transparent; --sew: transparent;
-  --yarn-hi: #14594a; --yarn-lo: #14594a; --dot: transparent; --ging: transparent;
+  --yarn-hi: #863e42; --yarn-lo: #863e42; --dot: transparent; --ging: transparent;
   --btn: #14171c; --btn-rim: transparent; --btn-hole: transparent;
   --loop: transparent; --loop-hi: transparent; --loop-lo: transparent;
-  --h-indigo: #14171c; --h-teal: #14171c; --h-amber: #14171c; --h-rose: #14171c; --h-violet: #14171c; --h-sky: #14171c; --h-green: #14594a;
+  --h-indigo: #14171c; --h-teal: #14171c; --h-amber: #14171c; --h-rose: #14171c; --h-violet: #14171c; --h-sky: #14171c; --h-green: #863e42;
   --radius: 0px;
   --sans: var(--vh-body); --display: var(--vh-head); --round: var(--vh-body); --label: var(--vh-body);
   --mono: ui-monospace, Menlo, Consolas, monospace;
@@ -50,36 +50,36 @@ html[data-look="history"]:not(#_) {
 /* ---------- dark: the same log at night (Nov 21 2026) ----------
    Field #34332f and panels #3e3d38: a warm neutral dark paper (not black, no blue; kept above
    luminance .03 so it never reads as the near-black ground of tell C4), panels a step lighter like the white
-   panels on the light field. Ink #ecebe6, muted #b8b4ac, the green lifted to #8cc7b1 (the same green as #14594a, lighter and a little softer). Hairlines
+   panels on the light field. Ink #ecebe6, muted #b8b4ac, the oxblood accent lifted to #f1b4ac (the same hue as #863e42, lighter and a little softer). Hairlines
    #5c5a54 instead of shadows. Every text pair passes WCAG AA (on the panel: ink 9.1:1, muted 5.3:1, green 5.7:1).
    The films stay the light twins: they sit in a hairline frame with a panel-coloured margin, like a tipped-in plate.
    Kept twice, as yarn's sheet does: once for the system setting (unless the button picked light), once for the button. */
 @media (prefers-color-scheme: dark) {
   html[data-look="history"]:not(#_):not([data-theme="light"]) {
-    --vh-field: #34332f; --vh-ink: #ecebe6; --vh-panel: #3e3d38; --vh-muted: #b8b4ac; --vh-green: #8cc7b1; --vh-line: #5c5a54; --vh-tint: #3a4641;
+    --vh-field: #34332f; --vh-ink: #ecebe6; --vh-panel: #3e3d38; --vh-muted: #b8b4ac; --vh-green: #f1b4ac; --vh-line: #5c5a54; --vh-tint: #51414a;
     --vh-bad: #efa293; --vh-warn: #e0b56e; --vh-scroll: #6a6862; --vh-tt: "Light"; --vh-edge: #5c5a54;
     --vh-plate-w: 1px; --vh-plate-pad: 6px; --vh-plate-bg: var(--vh-panel);
     --bg: #34332f; --bg-soft: #34332f; --text: #ecebe6; --muted: #b8b4ac; --faint: #b8b4ac; --line: #5c5a54;
-    --card: #3e3d38; --ink: #ecebe6; --accent: #8cc7b1; --accent-2: #8cc7b1; --accent-soft: #3a4641; --mark-ink: #34332f;
-    --sig: #8cc7b1; --sig-ink: #8cc7b1; --on-sig: #34332f;
+    --card: #3e3d38; --ink: #ecebe6; --accent: #f1b4ac; --accent-2: #f1b4ac; --accent-soft: #51414a; --mark-ink: #34332f;
+    --sig: #f1b4ac; --sig-ink: #f1b4ac; --on-sig: #34332f;
     --y-pink: #3e3d38; --y-blue: #3e3d38; --y-green: #3e3d38; --y-yellow: #3e3d38;
     --s-pink: #ecebe6; --s-blue: #ecebe6; --s-green: #ecebe6; --s-yellow: #ecebe6;
-    --felt-ink: #ecebe6; --bead: #3e3d38; --bead-ink: #ecebe6; --yarn-hi: #8cc7b1; --yarn-lo: #8cc7b1; --btn: #ecebe6;
-    --h-indigo: #ecebe6; --h-teal: #ecebe6; --h-amber: #ecebe6; --h-rose: #ecebe6; --h-violet: #ecebe6; --h-sky: #ecebe6; --h-green: #8cc7b1;
+    --felt-ink: #ecebe6; --bead: #3e3d38; --bead-ink: #ecebe6; --yarn-hi: #f1b4ac; --yarn-lo: #f1b4ac; --btn: #ecebe6;
+    --h-indigo: #ecebe6; --h-teal: #ecebe6; --h-amber: #ecebe6; --h-rose: #ecebe6; --h-violet: #ecebe6; --h-sky: #ecebe6; --h-green: #f1b4ac;
     color-scheme: dark;
   }
 }
 html[data-look="history"]:not(#_)[data-theme="dark"] {
-  --vh-field: #34332f; --vh-ink: #ecebe6; --vh-panel: #3e3d38; --vh-muted: #b8b4ac; --vh-green: #8cc7b1; --vh-line: #5c5a54; --vh-tint: #3a4641;
+  --vh-field: #34332f; --vh-ink: #ecebe6; --vh-panel: #3e3d38; --vh-muted: #b8b4ac; --vh-green: #f1b4ac; --vh-line: #5c5a54; --vh-tint: #51414a;
   --vh-bad: #efa293; --vh-warn: #e0b56e; --vh-scroll: #6a6862; --vh-tt: "Light"; --vh-edge: #5c5a54;
   --vh-plate-w: 1px; --vh-plate-pad: 6px; --vh-plate-bg: var(--vh-panel);
   --bg: #34332f; --bg-soft: #34332f; --text: #ecebe6; --muted: #b8b4ac; --faint: #b8b4ac; --line: #5c5a54;
-  --card: #3e3d38; --ink: #ecebe6; --accent: #8cc7b1; --accent-2: #8cc7b1; --accent-soft: #3a4641; --mark-ink: #34332f;
-  --sig: #8cc7b1; --sig-ink: #8cc7b1; --on-sig: #34332f;
+  --card: #3e3d38; --ink: #ecebe6; --accent: #f1b4ac; --accent-2: #f1b4ac; --accent-soft: #51414a; --mark-ink: #34332f;
+  --sig: #f1b4ac; --sig-ink: #f1b4ac; --on-sig: #34332f;
   --y-pink: #3e3d38; --y-blue: #3e3d38; --y-green: #3e3d38; --y-yellow: #3e3d38;
   --s-pink: #ecebe6; --s-blue: #ecebe6; --s-green: #ecebe6; --s-yellow: #ecebe6;
-  --felt-ink: #ecebe6; --bead: #3e3d38; --bead-ink: #ecebe6; --yarn-hi: #8cc7b1; --yarn-lo: #8cc7b1; --btn: #ecebe6;
-  --h-indigo: #ecebe6; --h-teal: #ecebe6; --h-amber: #ecebe6; --h-rose: #ecebe6; --h-violet: #ecebe6; --h-sky: #ecebe6; --h-green: #8cc7b1;
+  --felt-ink: #ecebe6; --bead: #3e3d38; --bead-ink: #ecebe6; --yarn-hi: #f1b4ac; --yarn-lo: #f1b4ac; --btn: #ecebe6;
+  --h-indigo: #ecebe6; --h-teal: #ecebe6; --h-amber: #ecebe6; --h-rose: #ecebe6; --h-violet: #ecebe6; --h-sky: #ecebe6; --h-green: #f1b4ac;
   color-scheme: dark;
 }
 
@@ -496,7 +496,7 @@ html[data-look="history"]:not(#_) :is(.method > li, .pills span, .band, .flow li
    inspector showing the record of what is selected (a 1 px green frame with four square handles, .vh-sel); on case pages
    the write-up as a document canvas with the project's inspector beside it. html[data-look="history"]:not(#_):not(#_) carries two ids so it beats the base
    rules above, which stay as the fallback when the script cannot run. Colours are the --vh-* tokens, so light and dark
-   both draw; one extra neutral, --vh-edge (#c6cdd3 light, the #5c5a54 hairline dark), for pane, plate and row edges.
+   both draw; one extra neutral, --vh-edge (#d3c6c3 light, the #5c5a54 hairline dark), for pane, plate and row edges.
    The one motion: the inspector crossfades a new record in 120 ms (hx-fade-*), never under reduced motion.
    ===================================================================================================================== */
 html[data-look="history"]:not(#_):not(.vh-ready) body { visibility: hidden; }
@@ -573,8 +573,8 @@ html[data-look="history"]:not(#_):not(#_) .vh-canvas { position: relative; min-w
 html[data-look="history"]:not(#_):not(#_) .vh-obj { position: relative; }
 html[data-look="history"]:not(#_):not(#_) .vh-hero { max-width: 700px; margin: 44px 0 0 -20px; padding: 20px 24px 22px 20px; }
 html[data-look="history"]:not(#_):not(#_) .vh-hero:focus { outline: 0; }
-html[data-look="history"]:not(#_):not(#_) .vh-hero h1 { margin: 0; max-width: 13ch; font: 600 clamp(42px, 4.9vw, 68px)/.98 var(--vh-head); letter-spacing: -.035em; color: var(--vh-ink); }
-html[data-look="history"]:not(#_):not(#_) .vh-hero h1 .grad { color: inherit; background: none; }
+html[data-look="history"]:not(#_):not(#_) .vh-hero :is(h1,h2) { margin: 0; max-width: 13ch; font: 600 clamp(42px, 4.9vw, 68px)/.98 var(--vh-head); letter-spacing: -.035em; color: var(--vh-ink); }
+html[data-look="history"]:not(#_):not(#_) .vh-hero :is(h1,h2) .grad { color: inherit; background: none; }
 html[data-look="history"]:not(#_):not(#_) .vh-hero .hero-sub { margin: 26px 0 0; max-width: 36em; font-size: 18px; line-height: 1.55; color: var(--vh-ink); }
 html[data-look="history"]:not(#_):not(#_) .vh-hero .hero-mail { margin: 14px 0 0; font-size: 17px; }
 html[data-look="history"]:not(#_):not(#_) .vh-sec { padding: 40px 0 0; scroll-margin-top: 72px; }
@@ -760,7 +760,7 @@ html[data-look="history"]:not(#_):not(#_) .vh-ftools .look-menu { top: auto; bot
 
 /* home: the claim, smaller, with three figures */
 html[data-look="history"]:not(#_):not(#_) .vh-hero { max-width: 760px; margin-top: 0; padding-top: 12px; padding-bottom: 8px; }
-html[data-look="history"]:not(#_):not(#_) .vh-hero h1 { max-width: none; font-size: 42px; line-height: 1.08; letter-spacing: -.028em; }
+html[data-look="history"]:not(#_):not(#_) .vh-hero :is(h1,h2) { max-width: none; font-size: 42px; line-height: 1.08; letter-spacing: -.028em; }
 html[data-look="history"]:not(#_):not(#_) .vh-hero .hero-sub { margin-top: 10px; max-width: 62ch; font-size: 17px; line-height: 1.55; }
 html[data-look="history"]:not(#_):not(#_) .vh-stats { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin: 12px 0 0; padding: 12px 0 0; list-style: none; border-top: 1px solid var(--vh-edge); }
 html[data-look="history"]:not(#_):not(#_) .vh-stats li { margin: 0; }
@@ -797,7 +797,7 @@ html[data-look="history"]:not(#_):not(#_) .vh-how.vh-sec { padding-top: 36px; }
   html[data-look="history"]:not(#_):not(#_) .vh-tool .topnav a:not(.vh-cta) { order: 4; margin-left: -10px; margin-right: 10px; }
   html[data-look="history"]:not(#_):not(#_) .vh-tool .topnav a, html[data-look="history"]:not(#_):not(#_) .vh-tool .topnav a.hide-sm, html[data-look="history"]:not(#_):not(#_) .vh-tool .topnav a.nav-gh { display: inline-flex !important; height: 44px; }
   html[data-look="history"]:not(#_):not(#_) .vh-hero { margin-top: 0; padding: 12px 0 8px; }
-  html[data-look="history"]:not(#_):not(#_) .vh-hero h1 { font-size: 32px; line-height: 1.1; }
+  html[data-look="history"]:not(#_):not(#_) .vh-hero :is(h1,h2) { font-size: 32px; line-height: 1.1; }
   html[data-look="history"]:not(#_):not(#_) .vh-hero .hero-sub { font-size: 16.5px; }
   html[data-look="history"]:not(#_):not(#_) .vh-stats { grid-template-columns: minmax(0, 1fr); gap: 8px; }
   html[data-look="history"]:not(#_):not(#_) .vh-stats li { display: grid; grid-template-columns: 64px minmax(0, 1fr); align-items: baseline; gap: 12px; }

@@ -15,7 +15,13 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23cf3f68'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23ffd3df' stroke-width='1.6' stroke-dasharray='3 2.6'/%3E%3Ccircle cx='12.5' cy='16' r='2.2' fill='%23fffaf1'/%3E%3Ccircle cx='19.5' cy='16' r='2.2' fill='%23fffaf1'/%3E%3C/svg%3E">
 <script>document.documentElement.className="js";try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
-<script src="look.js"></script>
+<link rel="stylesheet" href="exhibits/paper-pro-lab.css?v=20261206p3">
+<script defer src="exhibits/research-loader.js?v=20261207perf"></script>
+<script defer src="exhibits/paper-pro-chapters.js?v=20261206p3"></script>
+<script defer src="exhibits/research-chapters.js?v=20261206p3"></script>
+<script defer src="exhibits/research-technical.js?v=20261206p3"></script>
+<script defer src="exhibits/research-exhibit.js?v=20261206p3"></script>
+<script src="look.js?v=20261207r1"></script>
 </head>
 <body class="case">
 <a class="skip-link" href="#main">Skip to content</a>
@@ -37,6 +43,7 @@
     <a class="back" href="index.html#work"><span class="hx-x">&larr; </span>All projects</a>
     <p class="kicker">AI on my own devices<span class="hx-x"> &middot;</span><span class="hx-alt">:</span> working out how a screen draws</p>
     <h1 style="view-transition-name: t-paper-grader">AI feedback, handwritten onto a <span style="white-space: nowrap">paper tablet</span></h1>
+    <p class="pp-jump"><a href="#grader-3d">Explore the grader in 3D →</a> <a href="#screen">Explore the Paper Pro screen in 3D →</a></p>
   </div>
 
   <section class="sum" aria-label="Summary">
@@ -116,7 +123,99 @@
     </ul>
   </div>
 
-  <div class="prose" id="screen">
+  <section class="pp-lab" id="grader-3d" data-exhibit="grader" aria-labelledby="grader-3d-title">
+    <header class="pp-lab-head">
+      <div>
+        <p class="pp-lab-kicker">AI Grader</p>
+        <h2 id="grader-3d-title">Handwritten feedback on the tablet</h2>
+      </div>
+      <button type="button" class="pp-lab-expand" data-pp-expand hidden>Full screen</button>
+    </header>
+    <div class="pp-lab-nav" aria-label="Research chapters" data-pp-nav hidden>
+      <div class="pp-lab-chapters" role="group" aria-label="Choose a chapter" data-pp-chapters></div>
+      <label class="pp-lab-select-label">Chapter <select data-pp-select aria-label="Research chapter"></select></label>
+    </div>
+    <div class="pp-lab-stage" data-pp-stage>
+      <img class="pp-lab-fallback" data-pp-fallback src="img/studio-grader.webp" width="900" height="560" alt="A tablet with a handwritten answer and a separate red feedback layer">
+      <canvas data-pp-canvas hidden tabindex="0" aria-label="Interactive 3D diagram. Drag or use the arrow keys to rotate. Use plus and minus to zoom."></canvas>
+      <div class="pp-lab-callouts" data-pp-callouts aria-hidden="true"></div>
+      <button type="button" class="pp-lab-grip" data-pp-grip hidden aria-label="Move the highlighted part"></button>
+      <p class="pp-lab-stage-note" data-pp-stage-note></p>
+    </div>
+    <div class="pp-lab-reader" data-pp-reader hidden>
+      <div class="pp-lab-copy">
+        <h3 data-pp-title></h3>
+        <p data-pp-copy></p>
+        <p class="pp-lab-observation" data-pp-outcome aria-live="polite"></p>
+      </div>
+      <div class="pp-lab-controls">
+        <div class="pp-lab-modes" data-pp-modes role="group" aria-label="Compare examples"></div>
+        <label class="pp-lab-control" data-pp-control><span data-pp-range-label></span><input type="range" min="0" max="100" value="0" data-pp-range></label>
+        <div class="pp-lab-commands">
+          <button type="button" class="pp-lab-play" data-pp-play>Run demo</button>
+          <button type="button" data-pp-reset>Reset angle</button>
+          <button type="button" data-pp-flat-toggle aria-pressed="false" hidden>View flat comparison</button>
+        </div>
+      </div>
+    </div>
+    <footer class="pp-lab-foot" data-pp-foot hidden>
+      <button type="button" data-pp-prev>← Previous</button>
+      <p data-pp-evidence></p>
+      <button type="button" data-pp-next>Next →</button>
+    </footer>
+    <p class="pp-lab-message" data-pp-message role="status" hidden></p>
+  </section>
+
+  <section class="pp-lab" id="screen" data-exhibit="paper" aria-labelledby="pp-lab-title">
+    <header class="pp-lab-head">
+      <div>
+        <p class="pp-lab-kicker">reMarkable Paper Pro</p>
+        <h2 id="pp-lab-title">How color e-ink draws</h2>
+      </div>
+      <button type="button" class="pp-lab-expand" data-pp-expand hidden>Full screen</button>
+    </header>
+    <div class="pp-lab-nav" aria-label="Research chapters" data-pp-nav hidden>
+      <div class="pp-lab-chapters" role="group" aria-label="Choose a chapter" data-pp-chapters></div>
+      <label class="pp-lab-select-label">Chapter <select data-pp-select aria-label="Research chapter"></select></label>
+    </div>
+    <div class="pp-lab-stage" data-pp-stage>
+      <img class="pp-lab-fallback" data-pp-fallback src="img/studio-paper.webp" width="900" height="560" alt="Paper Pro tablet with a section of the screen lifted to show the display layers.">
+      <canvas data-pp-canvas hidden tabindex="0" aria-label="Interactive 3D diagram. Drag or use the arrow keys to rotate. Use plus and minus to zoom."></canvas>
+      <div class="pp-lab-callouts" data-pp-callouts aria-hidden="true"></div>
+      <div class="pp-lab-flat" data-pp-flat hidden>
+        <img src="img/panel-simulated.jpg" width="960" height="600" alt="Photo-based panel simulation of the color test card">
+        <img src="img/panel-source.png" width="960" height="600" alt="Original color test card">
+        <div class="pp-flat-seam" aria-hidden="true"></div>
+        <span aria-hidden="true">Original</span><span aria-hidden="true">Modeled</span>
+      </div>
+      <button type="button" class="pp-lab-grip" data-pp-grip hidden aria-label="Move the highlighted part"></button>
+      <p class="pp-lab-stage-note" data-pp-stage-note></p>
+    </div>
+    <div class="pp-lab-reader" data-pp-reader hidden>
+      <div class="pp-lab-copy">
+        <h3 data-pp-title></h3>
+        <p data-pp-copy></p>
+        <p class="pp-lab-observation" data-pp-outcome aria-live="polite"></p>
+      </div>
+      <div class="pp-lab-controls">
+        <div class="pp-lab-modes" data-pp-modes role="group" aria-label="Compare examples"></div>
+        <label class="pp-lab-control" data-pp-control><span data-pp-range-label></span><input type="range" min="0" max="100" value="0" data-pp-range></label>
+        <div class="pp-lab-commands">
+          <button type="button" class="pp-lab-play" data-pp-play>Run demo</button>
+          <button type="button" data-pp-reset>Reset angle</button>
+          <button type="button" data-pp-flat-toggle aria-pressed="false" hidden>View flat comparison</button>
+        </div>
+      </div>
+    </div>
+    <footer class="pp-lab-foot" data-pp-foot hidden>
+      <button type="button" data-pp-prev>← Previous</button>
+      <p data-pp-evidence></p>
+      <button type="button" data-pp-next>Next →</button>
+    </footer>
+    <p class="pp-lab-message" data-pp-message role="status" hidden></p>
+  </section>
+
+  <div class="prose" id="screen-notes">
     <p><b>Reverse engineered an undocumented color e-ink display.</b> The reMarkable Paper Pro&rsquo;s screen is closed: nothing published, and only the maker&rsquo;s software can draw on it. I decoded all 314 of its drawing files and got my own code rendering on it in color.</p>
     <p>A separate project on the same tablet. The wrong signals can leave lasting marks on this kind of screen or damage it, so every step had to be safe by design.</p>
     <ul>

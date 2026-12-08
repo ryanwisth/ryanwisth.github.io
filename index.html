@@ -15,7 +15,18 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='15' fill='%23cf3f68'/%3E%3Ccircle cx='16' cy='16' r='11.5' fill='none' stroke='%23ffd3df' stroke-width='1.6' stroke-dasharray='3 2.6'/%3E%3Ccircle cx='12.5' cy='16' r='2.2' fill='%23fffaf1'/%3E%3Ccircle cx='19.5' cy='16' r='2.2' fill='%23fffaf1'/%3E%3C/svg%3E">
 <script>document.documentElement.className="js";try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
-<script src="look.js"></script>
+<link rel="stylesheet" href="exhibits/paper-pro-lab.css?v=20261206p3">
+<link rel="stylesheet" href="exhibits/studio-home.css?v=20261206p3">
+<script defer src="exhibits/research-loader.js?v=20261207push"></script>
+<script defer src="exhibits/studio-preview.js?v=20261206p3"></script>
+<script defer src="exhibits/paper-pro-chapters.js?v=20261206p3"></script>
+<script defer src="exhibits/research-chapters.js?v=20261206p3"></script>
+<script defer src="exhibits/research-technical.js?v=20261206p3"></script>
+<script defer src="exhibits/research-exhibit.js?v=20261206p3"></script>
+<script defer src="exhibits/studio-gallery.js?v=20261206p3"></script>
+<link rel="stylesheet" href="read-drawer.css?v=r2">
+<script defer src="read-drawer.js?v=r2"></script>
+<script src="look.js?v=20261207r1"></script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to content</a>
@@ -33,6 +44,86 @@
 </header>
 
 <main id="main">
+  <template id="studio-gallery-template">
+    <studio-gallery id="gallery" class="studio-gallery" role="region" aria-labelledby="gallery-title">
+      <header class="studio-gallery-head">
+        <h1 id="gallery-title">The project gallery</h1>
+        <p>Six engineering projects. Choose a model to move in close, try its moving parts, and see how it works.</p>
+      </header>
+      <div class="studio-gallery-room pp-lab-stage">
+        <picture class="studio-gallery-poster" aria-hidden="true">
+          <source media="(max-width: 741px)" srcset="img/studio-gallery-compact.webp">
+          <img src="img/studio-gallery-wide.webp" width="1620" height="762" alt="">
+        </picture>
+        <canvas data-pp-canvas tabindex="0" aria-label="Six project models in one gallery. Drag or use the arrow keys to turn the room. Select an object or its label to open the exhibit."></canvas>
+        <div class="studio-gallery-signs">
+          <a href="paper-grader.html#screen" data-gallery-label="paper">Paper Pro</a>
+          <a href="paper-grader.html#grader-3d" data-gallery-label="grader">AI Grader</a>
+          <a href="claude-phone.html#phone-3d" data-gallery-label="phone">Claude on iPhone</a>
+          <a href="family-tree-3d.html#family-3d" data-gallery-label="family">Family Tree</a>
+          <a href="claim-ledger.html#ledger-3d" data-gallery-label="ledger">Claim Ledger</a>
+          <a href="slot.html#radio-3d" data-gallery-label="slot">Game Boy Link</a>
+        </div>
+        <div class="studio-gallery-lesson-bar" hidden>
+          <button type="button" data-gallery-back>← Back to gallery</button>
+          <h2 tabindex="-1" data-gallery-lesson-title></h2>
+        </div>
+        <button type="button" class="studio-lesson-controls-link" data-gallery-controls hidden>Lesson controls ↓</button>
+        <template data-gallery-overlays>
+          <div class="pp-lab-callouts" data-pp-callouts aria-hidden="true"></div>
+          <button type="button" class="pp-lab-grip" data-pp-grip hidden aria-label="Move the highlighted part"></button>
+          <p class="pp-lab-stage-note" data-pp-stage-note></p>
+        </template>
+        <template data-gallery-flat>
+          <div class="pp-lab-flat" data-pp-flat hidden>
+            <img src="img/panel-simulated.jpg" width="960" height="600" alt="Photo-based panel simulation of the color test card">
+            <img src="img/panel-source.png" width="960" height="600" alt="Original color test card">
+            <div class="pp-flat-seam" aria-hidden="true"></div>
+            <span aria-hidden="true">Original</span><span aria-hidden="true">Modeled</span>
+          </div>
+        </template>
+        <p class="studio-gallery-status" role="status">Opening the 3D gallery…</p>
+      </div>
+      <div data-gallery-lesson></div>
+      <template data-gallery-reader>
+        <section class="pp-lab studio-lesson-reader" id="gallery-lesson" aria-label="Exhibit lesson">
+          <header class="studio-lesson-index">
+            <button type="button" class="studio-reader-back" data-gallery-reader-back>← Gallery</button>
+            <span data-gallery-progress></span>
+            <a data-gallery-case-study>Read the case study ↗</a>
+          </header>
+          <div class="pp-lab-nav" aria-label="Research chapters" data-pp-nav>
+            <div class="pp-lab-chapters" role="group" aria-label="Choose a chapter" data-pp-chapters></div>
+            <label class="pp-lab-select-label">Chapter <select data-pp-select aria-label="Research chapter"></select></label>
+          </div>
+          <div class="pp-lab-reader" data-pp-reader>
+            <div class="pp-lab-copy">
+              <h3 data-pp-title></h3>
+              <p data-pp-copy></p>
+              <p class="pp-lab-observation" data-pp-outcome aria-live="polite"></p>
+            </div>
+            <div class="pp-lab-controls">
+              <div class="pp-lab-modes" data-pp-modes role="group" aria-label="Compare examples"></div>
+              <label class="pp-lab-control"><span data-pp-range-label></span><input type="range" min="0" max="100" value="0" data-pp-range></label>
+              <div class="pp-lab-commands">
+                <button type="button" class="pp-lab-play" data-pp-play>Run demo</button>
+                <button type="button" data-pp-reset>Reset angle</button>
+                <button type="button" data-pp-flat-toggle aria-pressed="false" hidden>View flat comparison</button>
+              </div>
+            </div>
+          </div>
+          <footer class="pp-lab-foot" data-pp-foot>
+            <button type="button" data-pp-prev>← Previous</button>
+            <p data-pp-evidence></p>
+            <button type="button" data-pp-next>Next →</button>
+          </footer>
+        </section>
+      </template>
+      <footer class="studio-gallery-foot">
+        <button type="button" data-gallery-reset hidden>Reset view</button>
+      </footer>
+    </studio-gallery>
+  </template>
   <section class="hero lead-hero">
     <div class="wrap">
       <div class="hero-one">
