@@ -11,7 +11,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
   // AgX keeps product whites and cream plastics neutral (ACES pushed them
   // yellow-grey). Tone mapping happens once, in the OutputPass.
   renderer.toneMapping = T.AgXToneMapping;
-  renderer.toneMappingExposure = 1.22;
+  renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = T.PCFSoftShadowMap;
   renderer.shadowMap.autoUpdate = false;
@@ -90,8 +90,8 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
   const keyOffset = key.position.clone();
   const sceneLighting = {
     // Near-neutral keys: tinted keys turned grey Game Boy shells lavender.
-    paper:[0xfff6ee,0x2c2d33],grader:[0xfff4ea,0x2e2c2d],phone:[0xf8f9ff,0x2b2d33],
-    family:[0xfff4ea,0x2d2b2e],ledger:[0xfff2ea,0x2e2b2e],slot:[0xfdf9ff,0x2c2d33]
+    paper:[0xfff6ee,0x151e2a],grader:[0xfff4ea,0x211b1c],phone:[0xf8f9ff,0x14212c],
+    family:[0xfff4ea,0x101e20],ledger:[0xfff2ea,0x1f1716],slot:[0xfdf9ff,0x151e2a]
   };
   const shadowCenter = new T.Vector3();
   world.add(key.target);
@@ -102,8 +102,8 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
   key.shadow.bias = -.0005;
   key.shadow.normalBias = .031;
   key.shadow.radius = 2.5;
-  const fill = illuminate(0xd7e5ff, .63, [4, 6, -5]);
-  illuminate(0xffeada, .085, [3, 4, 9]);
+  const fill = illuminate(0xb7d7ff, .5, [4, 6, -5]);
+  illuminate(0xffedce, .17, [3, 4, 9]);
   // The lesson spot follows the active chapter: the room dims and the
   // plinth in front of you is the lit one.
   const lessonSpot = new T.SpotLight(0xfff4ea, 0, 0, .52, .78, 2);
@@ -230,17 +230,22 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     if (kind === 'eink') return new T.MeshStandardMaterial({ color: 0xc9c8c2, map: texture, roughness: .9, metalness: 0, envMapIntensity: .25 });
     if (kind === 'lcd') return new T.MeshStandardMaterial({ map: texture, roughness: .62, metalness: 0, envMapIntensity: .25 });
     return new T.MeshStandardMaterial({ color: 0x000000, map: texture, emissive: 0xffffff, emissiveMap: texture,
-      emissiveIntensity: 1.32, roughness: .4, metalness: 0 });
+      emissiveIntensity: 1.32, roughness: .9, metalness: 0, envMapIntensity: .08 });
   }
   function glass(color = 0xbbeddf, opacity = 0.3) {
-    const m = new T.MeshPhysicalMaterial({ color: stylize(color), metalness:.36, roughness:.066,
-      clearcoat:1, clearcoatRoughness:.047, reflectivity:.63, transparent:true,
-      depthWrite:false, opacity, side:T.DoubleSide });
-    // Reflect the strip lights at grazing angles. Keep face-on cutaways clear.
+    const m = new T.MeshPhysicalMaterial({ color: stylize(color), metalness: .12, roughness: .24,
+      clearcoat: .34, clearcoatRoughness: .22, reflectivity: .38, transparent: true,
+      depthWrite: false, opacity, side: T.DoubleSide });
+    // Anti-reflective coating. Compress the luminance of the reflected softbox
+    // in linear space, before bloom. Keep a brighter edge on side views.
+    m.forceSinglePass = true;
+    m.userData.focusGuide = true;
     m.onBeforeCompile = shader => {
-      shader.fragmentShader=shader.fragmentShader.replace('#include <opaque_fragment>',`
-        float graze=pow(1.-clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.),3.);
-        diffuseColor.a*=.14 + 2.3*graze + 1.65*min(1.4,length(reflectedLight.indirectSpecular));
+      shader.fragmentShader = shader.fragmentShader.replace('#include <opaque_fragment>', `
+        float edge = pow(1. - clamp(abs(dot(normal,normalize(vViewPosition))),0.,1.), 2.);
+        float peak = max(max(outgoingLight.r,outgoingLight.g),outgoingLight.b);
+        outgoingLight /= 1. + peak * .85;
+        diffuseColor.a *= .48 + edge * 1.45;
         #include <opaque_fragment>
       `);
     };
@@ -369,8 +374,8 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     // spots, near-black between plinths.
     const grain = castFinish.clone();
     grain.repeat.setScalar(34); grain.rotation = .3;
-    const surface = new T.MeshStandardMaterial({color:0x2c2c2e,metalness:0,roughness:.62,
-      roughnessMap:grain, bumpMap:grain, bumpScale:.012, envMapIntensity:.55});
+    const surface = new T.MeshStandardMaterial({color:0x101926,metalness:0,roughness:.98,
+      roughnessMap:grain, bumpMap:grain, bumpScale:.045, envMapIntensity:.17});
     sweep=plane(world,320,320,surface,[0,-.047,0]);
     sweep.castShadow=false;
   } else {
@@ -468,11 +473,11 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     const k=Math.min(3,3840/Math.max(w,h));
     const board=makeTexture(Math.round(w*k), Math.round(h*k), context => {
       context.scale(k,k);
-      context.fillStyle = '#342d3e';
+      context.fillStyle = '#0a211e';
       context.fillRect(0, 0, w, h);
       const gradient = context.createLinearGradient(0, 0, w, h);
-      gradient.addColorStop(0, '#615371');
-      gradient.addColorStop(1, '#2e2637');
+      gradient.addColorStop(0, '#1a554c');
+      gradient.addColorStop(1, '#0a2a29');
       context.fillStyle = gradient;
       context.fillRect(6, 6, w - 12, h - 12);
       for (let i = 0; i < count; i++) {
@@ -480,7 +485,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
         const col = (i * 47 + seed * 33) % (w - 26) + 13;
         const length = (i * 73) % (w * .31) + 11;
         context.lineWidth = i % 6 ? 1.7 : 3.6;
-        context.strokeStyle = i % 6 ? '#987d7c' : '#b99754';
+        context.strokeStyle = i % 6 ? '#539889' : '#efbd67';
         context.beginPath();
         context.moveTo(col, row);
         context.lineTo(Math.min(w - 12, col + length), row);
@@ -548,7 +553,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     setSize() {}, dispose() {},
     render(r, write, read) { contacts.draw(...this.args, read, write); } };
   if (contacts) composer.addPass(contactStep);
-  const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .2, .42, 1.05);
+  const bloom = new T.UnrealBloomPass(new T.Vector2(256, 256), .095, .32, 1.65);
   composer.addPass(bloom);
   composer.addPass(new T.OutputPass());
   const grade = new T.ShaderPass({
@@ -559,12 +564,14 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
         vec4 c=texture2D(tDiffuse,vUv);
         // Gentle S-curve and a slightly warm print white.
         vec3 x=clamp(c.rgb,0.,1.);
-        x=mix(x,x*x*(3.-2.*x),.16);
+        float luma = dot(x,vec3(.2126,.7152,.0722));
+        x = mix(vec3(luma),x,1.21);
+        x=mix(x,x*x*(3.-2.*x),.28);
         x*=vec3(1.006,1.,.988);
         // Lens falloff; a little deeper in a lesson so the active plinth leads.
         vec2 d=(vUv-.5)*vec2(aspect,1.);
         float v=smoothstep(.42,1.05,length(d)/max(.62,.5*aspect));
-        x*=1.-v*(.30+.16*lesson);
+        x*=1.-v*(.21+.08*lesson);
         // Ordered dither hides banding in the dark sweep.
         x+=(fract(sin(dot(gl_FragCoord.xy,vec2(12.9898,78.233)))*43758.5453)-.5)/255.;
         gl_FragColor=vec4(x,c.a);
@@ -585,7 +592,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
 
   function pose(view = shot(), angle = { yaw, pitch, magnification }, stop = focused) {
     const target = stop ? stop.point(view.target) : vector(view.target);
-    const room = width < 610 && stop ? (view.phoneWidth || (view.width || 6.55) * .91) : (view.width || 6.55);
+    const room = width < 610 && stop ? (view.phoneWidth || view.width || 6.55) : (view.width || 6.55);
     const framing = stop && width >= 610 ? 1.01 : 1;
     const vertical = Math.max(view.scale * (stop ? height / Math.max(1,height-reserve) : 1), room * height / width) * (view.size || 1) * framing / angle.magnification;
     if (stop) target.add(inspection);
@@ -710,7 +717,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
       composer.setPixelRatio(pixelRatio);
       composer.setSize(width, height);
     }
-    const compact = (canvas.closest('studio-gallery')?.clientWidth || width) < 700;
+    const compact = width < 700;
     if (options.pick && current.layout && layout !== compact) {
       const old = current.shot;
       const offset = overview ? { yaw: overview.yaw - old.yaw, pitch: overview.pitch - old.pitch }
@@ -794,20 +801,20 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
       : flight && entering ? smooth(progress) : 1;
     current.atmosphere?.(lessonMix, focused);
     if (gallery) {
-      key.intensity = mix(.52, 1.25, lessonMix);
-      fill.intensity = mix(.22, .5, lessonMix);
+      key.intensity = mix(.96, 1.58, lessonMix);
+      fill.intensity = mix(.34, .47, lessonMix);
     }
     if (focused) {
       const k = vertical;
       lessonSpot.target.position.copy(target);
       lessonSpot.position.set(target.x - .35 * k * Math.cos(displayed.yaw) + .55 * k * Math.sin(displayed.yaw),
         target.y + 1.6 * k, target.z + .35 * k * Math.sin(displayed.yaw) + .55 * k * Math.cos(displayed.yaw));
-      lessonSpot.intensity = (gallery ? 6.5 : 6) * k * k * lessonMix;
+      lessonSpot.intensity = (gallery ? 4 : 3.8) * k * k * lessonMix;
     } else lessonSpot.intensity = 0;
     const readout = local ? instrumentState?.() : null;
     const palette = sceneLighting[readout?.key];
     key.color.setHex(palette?.[0] ?? 0xfff6ee);
-    sweep?.material.color.setHex(palette?.[1] ?? 0x2c2c2e);
+    sweep?.material.color.setHex(palette?.[1] ?? 0x101926);
     instrument?.update(readout,face,focused,camera,vertical,distance,height,displayed.yaw);
     // Contact shading runs in flight too; focus pulls in over the last part
     // of an arrival instead of switching on when the camera lands.
@@ -892,6 +899,16 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     invalidate();
     return magnification;
   }
+  // A short drag, keyboard arrow and the compact gallery buttons share
+  // the same snap positions. On return the selected model stays in view.
+  function stepGallery(delta) {
+    const view = current?.shot;
+    if (!view?.pan || focused || flight || returning) return;
+    const next = clamp((Math.round(panX / view.snap) + delta) * view.snap, ...view.pan);
+    if (next === panX) return;
+    panX = next;
+    moveCamera(() => pose(), 420);
+  }
   function rotate(x, y) {
     if (flight) return;
     const view = shot();
@@ -908,8 +925,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     invalidate();
   }
   // compileAsync skips hidden meshes, and lessons reveal parts the opening
-  // hides (e.g. the display stack at amount 0). Expose every hidden part of
-  // the wing for the synchronous compile() call only, then restore.
+  // hides. Expose all parts just for compile(), then restore visibility.
   function compileAll(...roots) {
     const flipped = [];
     for (const root of roots) root?.traverse(node => {
@@ -1016,6 +1032,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
   async function enter(id) {
     const stop = current?.focus?.(id);
     if (!stop || focused) return null;
+    if (current.shot.pan) panX = stop.station.position.x;
     overview = { yaw, pitch, magnification };
     hover();
     stop.setVisible(true);
@@ -1121,7 +1138,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     instrument?.press(key);
     if (key?.action === 'scrub') onChapterPick({action:'scrub', value:instrument.scrub(ray)});
     invalidate();
-    drag = { id: event.pointerId, x: event.clientX, y: event.clientY, key, moved: false,
+    drag = { dragStart: panX, id: event.pointerId, x: event.clientX, y: event.clientY, key, moved: false,
       part: key && key === component?.id ? component : undefined,
       threshold: event.pointerType === 'touch' ? 11 : 6 };
   }
@@ -1148,14 +1165,17 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
   }
   function onUp(event) {
     if (!drag || drag.id !== event.pointerId) return;
-    const { x, y, key, part, moved, threshold } = drag;
+    const { x, y, key, part, moved, threshold, dragStart } = drag;
     const click = event.type === 'pointerup' && !moved &&
       Math.hypot(event.clientX - x, event.clientY - y) < threshold && key &&
       !flight && (part ? component?.id === key : hit(event) === key);
     drag = undefined;
     const view = current && shot();
     if (view?.pan && !focused && moved && !flight) {
-      panX = clamp(Math.round(panX / view.snap) * view.snap, view.pan[0], view.pan[1]);
+      const steps = panX / view.snap;
+      const start = Math.round(dragStart / view.snap);
+      const target = Math.abs(steps-start) > .22 ? start+Math.sign(steps-start) : start;
+      panX = clamp(target * view.snap, ...view.pan);
       moveCamera(() => pose(), 420);
     }
     instrument?.press(undefined);
@@ -1192,7 +1212,8 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
       ArrowDown: [0, -.08], ArrowUp: [0, .08] }[event.key];
     if (!current || !delta) return;
     event.preventDefault();
-    rotate(...delta);
+    if (!focused && current.shot?.pan && delta[0]) stepGallery(Math.sign(delta[0]));
+    else rotate(...delta);
   }
   canvas.addEventListener('pointerdown', onDown);
   canvas.addEventListener('pointermove', onMove);
@@ -1273,6 +1294,7 @@ window.createResearchExhibit = function createResearchExhibit(canvas, onFrame, b
     zoom,
     enter,
     leave,
+    stepGallery,
     refreshInstrument: invalidate,
     onChapterPick(callback, read) {
       instrumentState = read;

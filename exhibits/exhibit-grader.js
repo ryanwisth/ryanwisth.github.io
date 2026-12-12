@@ -112,13 +112,19 @@ window.researchScenes.grader = function graderScenes(t) {
 
   // Leather desk pad with a stitched edge; replaces the glass tray.
   function desk(parent, w, d, x = 0, z = 0) {
-    const leather = polymer(P(0x2b2420), .86);
-    plate(parent, w, d, .08, .14, leather, [x, FLOOR - .1, z], .02);
-    const art = t.makeTexture(512, Math.round(512 * d / w), (c, W, H) => {
-      c.strokeStyle = 'rgba(205,180,150,.55)'; c.lineWidth = 2.2; c.setLineDash([9, 7]);
-      const m = 14; c.beginPath(); c.roundRect(m, m, W - 2 * m, H - 2 * m, 12); c.stroke();
-    });
-    const seam = plane(parent, w, d, decal(art.texture, { transparent: true, depthWrite: false }), [x, FLOOR + .002, z]);
+    const leather = once('leather',() => polymer(P(0x52291e),.79));
+    const welt = once('welt',() => polymer(P(0x281712),.9));
+    plate(parent,w+.02,d+.02,.048,.145,welt,[x,FLOOR-.084,z],.016);
+    plate(parent,w,d,.032,.14,leather,[x,FLOOR-.051,z],.019);
+    const seamArt = once('seam/'+w+'/'+d,()=>t.makeTexture(1152,Math.round(1152*d/w),(c,W,H)=>{
+      c.beginPath(); c.roundRect(20,20,W-40,H-40,18);
+      c.lineWidth=8; c.strokeStyle='#180e0b80'; c.stroke();
+      c.lineWidth=2.2; c.setLineDash([8,6]); c.lineCap='round';
+      c.strokeStyle='#ebc290cc'; c.stroke();
+      c.setLineDash([]); c.strokeStyle='#d6895d88'; c.lineWidth=1.6;
+      c.beginPath();c.roundRect(31,31,W-62,H-62,12);c.stroke();
+    }).texture);
+    const seam = plane(parent,w,d,decal(seamArt,{transparent:true,depthWrite:false}),[x,FLOOR+.002,z]);
     seam.castShadow = false;
   }
 
@@ -242,25 +248,30 @@ window.researchScenes.grader = function graderScenes(t) {
     return root;
   }
 
-  function words(display, line = 'x = 6') {
+  function words(display) {
     screen(display, (c,w,h) => {
-      t.label(c,45,56,'ALGEBRA PRACTICE',22,'#566657',660);
-      t.label(c,45,107,'Find x. Show your work.',25,'#4f5a50',510);
-      c.strokeStyle='#a3b4a6';c.lineWidth=1.5;
-      for(let y=160;y<h-34;y+=92){c.beginPath();c.moveTo(40,y);c.lineTo(w-40,y);c.stroke();}
-      c.fillStyle='#4d4b45';c.font='italic 62px cursive';
-      c.fillText('3x + 2 = 14',63,246);
-      c.fillText('3x = 12',74,335);
-      c.fillText(line,110,437);
-      c.strokeStyle='#6c7f72';c.strokeRect(69,356,w-129,129);
-    },['#eee9dd','#d9d1c8']);
+      c.fillStyle='#244041'; c.fillRect(34,46,10,76);
+      t.label(c,66,73,'ALGEBRA PRACTICE',29,'#1a3839',720);
+      t.label(c,66,117,'Find x. Show your work.',26,'#3a4546',550);
+      c.strokeStyle='#90a4ad'; c.lineWidth=1.8;
+      for(let y=166;y<h-28;y+=87){c.beginPath();c.moveTo(32,y);c.lineTo(w-32,y);c.stroke();}
+      c.strokeStyle='#be796a';c.beginPath();c.moveTo(79,165);c.lineTo(79,h-44);c.stroke();
+      c.fillStyle='#172432'; c.font='600 72px '+HAND;
+      c.fillText('3x + 2 = 14',107,315,450);
+      c.fillText('3x = 12',113,486,386);
+      c.fillText('x =',140,661,120);
+      c.fillText('6',292,661);
+      c.lineWidth=4;c.strokeStyle='#335156';
+      c.beginPath();c.roundRect(105,577,293,119,12);c.stroke();
+    },['#f8f4eb','#ebe7db']);
   }
-  function feedbackInk(c, w, h) {
-    c.save(); c.scale(w / 600, h / 794);
-    c.strokeStyle = '#9f233a'; c.lineWidth = 9; c.lineCap = 'round';
-    c.beginPath(); c.moveTo(231, 424); c.lineTo(282, 358); c.stroke();
-    c.font = 'bold italic 68px Georgia'; c.fillStyle = '#a62236'; c.fillText('4', 295, 367);
-    c.font = 'italic 31px cursive'; c.fillText('Divide both sides by 3.', 95, 499);
+  function feedbackInk(c,w,h) {
+    c.save();c.scale(w/624,h/882);
+    c.strokeStyle=c.fillStyle=RED;c.lineWidth=10;c.lineCap='round';
+    c.beginPath();c.moveTo(282,675);c.lineTo(349,596);c.stroke();
+    c.font='bold italic 83px Georgia'; c.fillText('4',366,604);
+    c.font='600 39px '+HAND;c.fillText('Divide both sides by 3.',61,787,513);
+    c.lineWidth=6;c.beginPath();c.moveTo(446,446);c.lineTo(466,470);c.lineTo(511,400);c.stroke();
     c.restore();
   }
   function pen(parent,p,scale=1) {
@@ -308,16 +319,34 @@ window.researchScenes.grader = function graderScenes(t) {
     shade.castShadow = false;
     const hinge = group(device, [0, .086, -.016 + D / 2]);
     const film = group(hinge, [0, 0, -D / 2]);
-    const sheen = glass(P(0xe9eef2), .1);
+    const sheen = glass(P(0xbfe4f0), .09);
+    const edge = metal(P(0x87adb4),.32);
+    for (const side of [-1,1]) {
+      box(film,[.012,.018,D-.075],edge,[side*(W/2-.004),.005,0]);
+      rod(hinge,[side*1.03,0,0],[side*1.22,0,0],.033,metal(P(0xc8a36b),.34));
+    }
+    box(film,[W-.075,.018,.014],edge,[0,.005,-D/2]);
     plate(film, W, D, .012, .05, sheen, [0, 0, 0], .004);
     plane(film, W, D, decal(art.texture, { transparent: true, depthWrite: false, side: T.DoubleSide }), [0, .018, 0]).castShadow = false;
     // a printed pull tab on the free edge
     plate(film, .5, .26, .014, .05, polymer(P(0xb3222d), .5), [W * .3, 0, -D / 2 - .1], .004);
+    const pull = t.makeTexture(288,112,(c,w,h)=>{
+      c.fillStyle='#fff3e6';c.textAlign='center';c.font='bold 75px system-ui';c.fillText('LIFT',w/2,h*.78);
+    });
+    plane(film,.4,.174,decal(pull.texture,{transparent:true,depthWrite:false}),[W*.3,.021,-D/2-.1]);
     const tip = group(film, [W * .42, .02, -D * .35]);
     rod(hinge, [-W / 2 + .06, 0, 0], [W / 2 - .06, 0, 0], .014, metal(P(0xb4b6ba), .25));
 
-    const stylus = pen(parent, [2.55, FLOOR + .065, -1.0], 1.1);
-    stylus.rotation.set(-Math.PI / 2, 0, .35);
+    // The stylus and the feedback pen sit together in a two-channel tray.
+    const tray=group(parent,[2.64,FLOOR+.014,-.64]);tray.rotation.y=-.15;
+    plate(tray,.87,2.58,.038,.12,metal(P(0x9d784e),.43),[0,0,0],.014);
+    plate(tray,.804,2.51,.02,.1,polymer(P(0x20191a),.88),[0,.045,0],.007);
+    for(const x of [-.33,0,.33])rod(tray,[x,.087,-1.07],[x,.087,1.07],.019,metal(P(0xb8915a),.36));
+    const stylus=pen(tray,[-.17,.155,.96],1.37);
+    stylus.rotation.x=-Math.PI/2;
+    const red=redPen(tray,[.17,.168,.96],0,0);
+    red.root.rotation.x=-Math.PI/2;red.root.scale.setScalar(1.18);
+    red.contact.visible=false;
     const ends = [[2.1, CY, 1.85], [3.75, CY, 1.85]];
     const knob = control(parent, ...ends);
     const outcome = v => v < .25 ? 'Original and feedback are aligned.' : v < .87 ? 'Only the red notes move.' : 'Student ink is untouched. The original still reads x = 6.';
@@ -325,16 +354,16 @@ window.researchScenes.grader = function graderScenes(t) {
       ports: { student },
       carry: { student: () => ({ node: snapshot, width: 3.66 }) },
       part: surface,
-      shotStyle: 'macro',
-      shot: shot([.35, .2, .05], 9.4, 6.2, .32, .62),
+      shot: { ...shot([.42, .18, .05], 7.45, 5.49, .22, .68), minPitch: .25, phoneWidth: 8.8 },
       grasp: ({ amount }) => grip(...ends, amount),
       update({ amount }) {
         const v = smooth(amount);
-        hinge.position.y = .086 + .45 * v;
-        hinge.rotation.x = .3 * v;
-        shade.position.z = -.3 * v;
-        shade.material.opacity = .28 * (1 - .75 * v);
-        shade.scale.setScalar(1 + .1 * v);
+        // The lift follows a shallow arc toward the reader so the red
+        // correction clears the preceding equation instead of crossing it out.
+        hinge.position.set(.40*v, .086+.30*v, D/2-.016+.43*v);
+        hinge.rotation.x = .22 * v;
+        shade.position.z = -.016;
+        shade.material.opacity = .22 * (1 - v);
         knob.set(amount, 'AI Feedback layer', outcome(amount));
         return [tag(at(tip, [0, .05, 0]), 'AI Feedback layer', 'light'),
           tag(at(device, [-.9, .1, 1.4]), 'Original ink')];

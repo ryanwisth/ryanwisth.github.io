@@ -5,7 +5,7 @@ window.researchScenes.slot = function slotScenes(t) {
     metal,polymer,ink,fluidTexture,decal,handheld,laptop,chip,documentTile,typePlate,conduit,progressRail,
     mountingScrews,clamp,smooth,mix,cream,green,blue,ochre,wine,graphite,dark,quartz} = t;
 
-  const shells=[0xcac6b9,0x89919e,0x914451,0x34435e];
+  const shells=[0xd1cbbd,0x738297,0x914451,0x34435e];
   const carriers=['#77b4ac','#cfab6c','#b684ae','#9eb788'];
   const DMG=['#0f380f','#306230','#9bbc0f'];
   // Top of every chapter plinth built by stand(): base y -.36 + plate .153 + bevel.
@@ -243,10 +243,14 @@ window.researchScenes.slot = function slotScenes(t) {
   }
   function dock(parent, x, z, size = 1, color = shells[0]) {
     // A rubber desk cradle props the top edge so the screen faces the viewer.
-    const unit = handheld(parent, [x, FLOOR + .38 * size, z], size, color);
+    const unit = handheld(parent, [x, FLOOR + .414 * size, z], size, color);
     unit.unit.rotation.x = .14;
     const rubber = plastic(0x1f2024, .85);
-    const prop = .33 * size;
+    const shoe=group(parent,[x,FLOOR,z]);
+    shoe.scale.setScalar(size);
+    plate(shoe,1.90,2.99,.018,.155,metal(P(0x807566),.4),[0,.003,0],.004);
+    plate(shoe,1.86,2.95,.018,.139,rubber,[0,.021,0],.003);
+    const prop = .37 * size;
     box(parent, [1.25 * size, prop, .34 * size], rubber, [x, FLOOR + prop / 2, z - .95 * size]);
     box(parent, [1.35 * size, .05, .16 * size], rubber, [x, FLOOR + .025, z + 1.33 * size]);
     return unit;
@@ -283,7 +287,8 @@ window.researchScenes.slot = function slotScenes(t) {
     for (let k = 0; k < count; k++) {
       const material = new T.MeshBasicMaterial({ color: 0xffd890, transparent: true, opacity: .6,
         blending: T.AdditiveBlending, depthWrite: false, toneMapped: false });
-      const r = t.mesh(parent, new T.TorusGeometry(1, .018, 6, 96), material, ...p);
+      material.userData.focusGuide = true;
+      const r = t.mesh(parent, new T.TorusGeometry(1, .011, 6, 112), material, ...p);
       r.rotation.x = -Math.PI / 2;
       rings.push(r);
     }
@@ -292,8 +297,8 @@ window.researchScenes.slot = function slotScenes(t) {
         rings.forEach((r, k) => {
           const f = ((phase + k / count) % 1 + 1) % 1;
           r.visible = on;
-          r.scale.setScalar(.18 + 2.3 * f);
-          r.material.opacity = .95 * (1 - f);
+          r.scale.setScalar(.16 + 1.61 * f);
+          r.material.opacity = .78 * (1 - f);
         });
       }
     };
@@ -326,12 +331,11 @@ window.researchScenes.slot = function slotScenes(t) {
     let last;
 
     return {
-      shotStyle:'eye',
       ports: { serial: objects[0] },
       carry: { serial: () => ({ node: objects[0], width: .352 }) },
       switches: models.flatMap(m=>m.switches),
       part: objects[0],
-      shot:shot([0,.75,0],8.78,5.79,.14,.58),
+      shot:{...shot([0,.58,0],9.45,5.12,.13,.61),minPitch:.22},
       grasp:({amount})=>grip(...axis,amount),
       update({amount,variant}){
         const step=variant===2?0:amount;

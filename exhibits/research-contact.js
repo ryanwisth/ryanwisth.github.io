@@ -74,7 +74,9 @@ window.createContactPass = function(T, renderer) {
         for(int i=-9;i<=9;i++){
           vec2 p=point+float(i)*stepUV;
           float w=exp(-float(i*i)*.021)*(.0001+texture2D(mask,p).g);
-          vec3 light=texture2D(source,p).rgb;
+          // Keep a subpixel metal highlight from streaking across the
+          // defocused background in the separable blur.
+          vec3 light=min(texture2D(source,p).rgb,vec3(1.35));
           c+=w*light*light;n+=w;
         }
         gl_FragColor=vec4(sqrt(c/n),1.);
@@ -139,7 +141,7 @@ window.createContactPass = function(T, renderer) {
           vec2 r=texel*2.65;
           shine=(texture2D(reflection,point+r)+texture2D(reflection,point-r)
            +texture2D(reflection,point+vec2(-r.x,r.y))+texture2D(reflection,point+vec2(r.x,-r.y))
-           +texture2D(reflection,point)*2.)*(.29/6.)*(1.-darkness);
+           +texture2D(reflection,point)*2.)*(.095/6.)*(1.-darkness);
         }
         float lens=texture2D(shade,point).a*pull;
         float radius=length((point-vec2(.5,.61))*vec2(aspect,1.))/max(.56,.48*aspect);

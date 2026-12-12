@@ -19,9 +19,52 @@ window.researchTools = function researchTools(tools) {
     return p;
   }
   const tag = (point, text, tone = 'dark') => ({ point, text, tone });
+  // A recessed kick, fine champagne trim, satin enamel and an inset nameplate.
+  // The same construction is used for room displays and chapter stations.
+  function plinth(parent, w, d, height, title, large = false) {
+    const trim = once('plinth-trim', () => metal(PX(0xdbaf71), .34));
+    const enamel = once('plinth-enamel', () => polymer(PX(0x141e2a), .68));
+    const deck = once('plinth-deck', () => polymer(PX(0x212c37), .81));
+    const foot = once('plinth-foot', () => polymer(PX(0x070b11), .94));
+    const falloff = once('plinth-occlusion', () => {
+      const art = makeTexture(384,256,(c,w,h) => {
+        c.fillStyle = '#010307';
+        for(let i=0;i<36;i++) {
+          const k=i/36;
+          c.globalAlpha=.012+.115*k*k;
+          c.beginPath(); c.roundRect(i*1.6,i*1.45,w-i*3.2,h-i*2.9,40-30*k); c.fill();
+        }
+      });
+      return decal(art.texture,{transparent:true, depthWrite:false});
+    });
+    plane(parent,w*1.36,d*1.54,falloff,[.045,-.042,.035]);
+    plate(parent,w-.21,d-.2,.15,.13,foot,[0,-.03,0],.012);
+    plate(parent,w-.12,d-.12,.024,.13,trim,[0,.104,0],.005);
+    plate(parent,w,d,height-.25,.14,enamel,[0,.15,0],.024);
+    plate(parent,w-.02,d-.02,.022,.13,trim,[0,height-.082,0],.005);
+    const pickMesh = plate(parent,w+.016,d+.016,.038,.145,deck,[0,height-.052,0],.014);
+    // Tilt the plaque up toward the visitor. Its thickness is along local Y.
+    const pw = large ? 3.13 : 2.96, ph = large ? .49 : .36;
+    const holder = group(parent,[0,height*.54,d/2+.065]);
+    holder.rotation.x = Math.PI/2-.22;
+    plate(holder,pw+.07,ph+.07,.018,.052,trim,[0,0,0],.009);
+    const art = makeTexture(960,large ? 150 : 116,(c,W,H) => {
+      c.fillStyle='#101822'; c.fillRect(0,0,W,H);
+      c.textAlign='center'; c.textBaseline='middle';
+      c.font='600 '+(large ? 89 : 67)+'px "Helvetica Neue",Arial,sans-serif';
+      c.fillStyle='#fff1d8'; c.fillText(title,W/2,H*.54,W-118);
+      for (const x of [32,W-32]) {
+        c.fillStyle='#ebc181'; c.beginPath(); c.arc(x,H/2,7,0,2*Math.PI); c.fill();
+      }
+    });
+    const active = new T3.MeshStandardMaterial({map:art.texture, roughness:.79,metalness:.08,
+      emissive:0xfff6e4,emissiveMap:art.texture,emissiveIntensity:.84,envMapIntensity:.12});
+    plane(holder,pw,ph,active,[0,.029,0]).castShadow=false;
+    return { pickMesh, active };
+  }
   function stand(parent, x, z, width, depth, trim = graphite, y = -.36) {
     const base = group(parent, [x, y, z]);
-    const feet = polymer(0x4b444a, .94);
+    const feet = polymer(0x151921, .94);
     const fixtures = metal(new tools.T.Color(trim).lerp(new tools.T.Color(0xbfb0a1),.68).getHex(), .53);
     shadow(base, width + 1.15, depth + 1.1, [0, -.23, .12]);
     for (const side of [-1, 1]) {
@@ -30,8 +73,8 @@ window.researchTools = function researchTools(tools) {
       }
     }
     plate(base, width - .08, depth - .08, .058, .105, feet, [0, -.051, 0], .016);
-    plate(base, width, depth, .153, .11, [polymer(0x363740,.83), fixtures], [0, .001, 0], .025);
-    box(base, [width - .24, .011, .008], fixtures, [0, .082, depth / 2 + .012]);
+    plate(base, width, depth, .153, .11, [polymer(PX(0x1e2a38),.76), fixtures], [0, .001, 0], .025);
+    box(base, [width - .24, .014, .009], metal(PX(0xddb071), .31), [0, .082, depth / 2 + .025]);
     const recess = polymer(0x3a3340, .82);
     box(base, [width - .40, .011, .015], recess, [0, .052, depth / 2 + .015]);
     for (const x of [-1, 1]) for (const z of [-1, 1]) {
@@ -232,6 +275,8 @@ window.researchTools = function researchTools(tools) {
       `);
     };
     plate(device,1.353,2.64,.002,.21,glass(0x20202a,.11),[0,.115,0],.003);
+    // Narrow graphite gasket and a polished bevel between the case and glass.
+    plate(device,1.374,2.664,.006,.218,metal(PX(0x766c61),.2),[0,.068,0],.006);
     // Dynamic Island with its camera, and the earpiece slit in the bezel.
     plate(device, .39,.086,.003,.039,gloss(PX(0x030304),.2),[0,.105,-1.177],.004);
     const lens=new T3.MeshPhysicalMaterial({color:0x192c56,metalness:.52,roughness:.105,clearcoat:1});
@@ -273,6 +318,10 @@ window.researchTools = function researchTools(tools) {
       holes.push([side * .156, .002, 0]);
       for (let i = 0; i < 6; i++) holes.push([side * (.235 + i * .044), .002, 0]);
     }
+    fuse(edge, 'iphone-screws', () => [-1,1].map(s =>
+      [cylinder(.009,.004,16),[s*.156,.005,0]]), polished);
+    fuse(edge, 'iphone-usb', () => Array.from({length:8},(_,i) =>
+      [rounded(.006,.002,.004,.001),[(i-3.5)*.012,.009,.004]]),metal(PX(0xe2ba76),.25));
     scatter(edge, cylinder(.0135, .006, 16), ports, holes);
     fuse(edge, 'iphone-rims', () => holes.map(([x]) =>
       [once('tor/.015', () => new T3.TorusGeometry(.0148, .0022, 6, 20).rotateX(Math.PI / 2)), [x, .001, 0]]), polished);
@@ -322,6 +371,11 @@ window.researchTools = function researchTools(tools) {
       }
     });
     scatter(device, key, polymer(PX(0x161618), .55), caps);
+    const blackGlass = gloss(PX(0x08090d),.26,.55);
+    // Touch ID is a circular glass insert in the last function key.
+    disk(device,.052,.002,blackGlass,[1.227,.061,-.76],40);
+    tools.ring(device,[1.227,.062,-.76],.053,.0028,metal(PX(0x898887),.31));
+    disk(device,.006,.002,polymer(PX(0x87c48b)),[-1.258,.061,-.313],12);
     const legendArt = once('mbp-legends', () => makeTexture(2560, 936, (c, W, H) => {
       c.fillStyle = '#d9d9de'; c.textAlign = 'center'; c.textBaseline = 'middle';
       for (const [label, x, z] of legends) {
@@ -340,17 +394,22 @@ window.researchTools = function researchTools(tools) {
     const trackpad=new T3.MeshPhysicalMaterial({color:PX(0xb9babd).raw,roughness:.42,metalness:.55,
       clearcoat:.25,clearcoatRoughness:.4});
     plate(device,1.30,.70,.0005,.05,trackpad,[0,.0482,.57],.0004);
+    // Recess in the leading edge for lifting the lid, with a rolled lip.
+    tools.mesh(device,rounded(.65,.032,.009,.004),metal(PX(0x646972),.45),0,.018,1.040);
+    tools.mesh(device,rounded(.625,.005,.009,.002),metal(PX(0xd3d8dc),.25),0,.003,1.041);
     // Ports: MagSafe, 2x Thunderbolt, headphone (left); SDXC, Thunderbolt,
     // HDMI (right).
     fuse(device, 'mbp-ports', () => [
-      [rounded(.02, .026, .17, .012), [-1.497, -.012, -.55]],
-      [rounded(.02, .03, .085, .014), [-1.497, -.012, -.33]],
-      [rounded(.02, .03, .085, .014), [-1.497, -.012, -.18]],
-      [cylinder(.016, .02, 20, 'x'), [-1.497, -.012, .45]],
-      [rounded(.02, .014, .25, .006), [1.497, -.012, -.45]],
-      [rounded(.02, .03, .085, .014), [1.497, -.012, -.12]],
-      [rounded(.02, .036, .15, .008), [1.497, -.012, .12]]
+      [rounded(.02, .026, .17, .012), [-1.505, -.012, -.55]],
+      [rounded(.02, .03, .085, .014), [-1.505, -.012, -.33]],
+      [rounded(.02, .03, .085, .014), [-1.505, -.012, -.18]],
+      [cylinder(.016, .02, 20, 'x'), [-1.505, -.012, .45]],
+      [rounded(.02, .014, .25, .006), [1.505, -.012, -.45]],
+      [rounded(.02, .03, .085, .014), [1.505, -.012, -.12]],
+      [rounded(.02, .036, .15, .008), [1.505, -.012, .12]]
     ], polymer(PX(0x101012), .7));
+    fuse(device,'mbp-magsafe',()=>Array.from({length:5},(_,i)=>
+      [cylinder(.007,.003,12,'x'),[-1.516,-.012,-.55+(i-2)*.024]]),metal(PX(0xe2ba76),.3));
     // Hinge barrel with polished end collars.
     rod(device, [-1.18,.067,-.944],[1.18,.067,-.944],.052,polymer(PX(0x2a2a2d), .5));
     fuse(device, 'mbp-collars', () => [-1, 1].map(s =>
@@ -387,9 +446,23 @@ window.researchTools = function researchTools(tools) {
     plate(unit,1.49,1.116,.018,mask,groove,[0,.129,-.613],.013);
     plate(unit,1.463,1.097,.013,mask,polymer(0x6c6978,.65),[0,.149,-.613],.009);
     plate(unit,.975,.874,.009,.012,polymer(0x14111c),[0,.168,-.604],.003);
-    const display=fluidTexture(576,500);
+    const display=fluidTexture(640,576);
     // The DMG LCD is reflective (no backlight): it shades with the room.
     const surface=plane(unit,.932,.839,tools.display(display.texture,'lcd'),[0,.182,-.604]);
+    // Dot mask resolves only at inspection distance. Filtering by projected
+    // cell size avoids moiré on the oblique screens in the gallery.
+    const shadeLCD = surface.material.onBeforeCompile;
+    surface.material.onBeforeCompile = (s,r) => {
+      shadeLCD(s,r);
+      s.fragmentShader=s.fragmentShader.replace('#include <map_fragment>', `
+        #include <map_fragment>
+        vec2 px=vMapUv*vec2(160.,144.);
+        vec2 fw=fwidth(px);
+        float fade=1.-smoothstep(.18,.62,max(fw.x,fw.y));
+        vec2 cell=smoothstep(vec2(.36),vec2(.5),abs(fract(px)-.5));
+        diffuseColor.rgb*=1.-fade*.28*max(cell.x,cell.y);
+      `);
+    };
     plate(unit,1.46,1.095,.002,mask,glass(0x171928,.12),[0,.186,-.613],.002);
     const bezelPrint=once('dmg-bezel', () => makeTexture(1400,1060,(c,w,h)=>{
       c.fillStyle='#ece7df';c.textAlign='center';c.font='500 29px Arial';
@@ -433,10 +506,12 @@ window.researchTools = function researchTools(tools) {
       })
     ], polymer(PX(0x131217), .45), [-.41, 0, .39]);
     // A/B: magenta caps in dark wells. The dome rides with the cap.
+    const recess = plate(unit,.504,.265,.001,.126,polymer(PX(0x79757a),.68),[.39,.1395,.43],.002);
+    recess.rotation.y=.464;
     const switches=[];
     const capMaterial = polymer(PX(0x7d1442), .5);
     const enamel=new T3.MeshPhysicalMaterial({color:PX(0x9a1d4f).raw,roughness:.42,clearcoat:.3,clearcoatRoughness:.4});
-    fuse(unit, 'dmg-wells', () => [[.27, .49], [.51, .37]].map(([x, z]) => [cylinder(.108, .004, 48), [x, .1385, z]]), hole);
+    fuse(unit, 'dmg-wells', () => [[.27, .49], [.51, .37]].map(([x, z]) => [cylinder(.108, .004, 48), [x, .142, z]]), hole);
     for(const [x,z] of [[.27,.49],[.51,.37]]) {
       const button=disk(unit,.091,.085,capMaterial,[x,.172,z],48);
       switches.push(switches.length ? {mesh:button,action:'play'} : {mesh:button,cycle:1});
@@ -462,7 +537,10 @@ window.researchTools = function researchTools(tools) {
       [slab(.175, .048, .012, .024, .008), [x, .1405, .797], [0, .464, 0]]), polymer(PX(0x55545e), .7));
     // Six speaker slots cut on the diagonal.
     fuse(unit, 'dmg-grille', () => Array.from({ length: 6 }, (_, i) =>
-      [slab(.03, .27, .0006, .015, .0004), [.282 + i * .081, .1388, 1.135 - i * .041], [0, .51, 0]]), hole);
+      [slab(.03, .27, .0006, .015, .0004), [.282 + i * .081, .1405, 1.135 - i * .041], [0, .51, 0]]), hole);
+    // Recessed speaker wells and a fine edge around each opening.
+    fuse(unit,'dmg-speaker-lips',()=>Array.from({length:6},(_,i)=>
+      [slab(.044,.282,.0005,.022,.0006),[.282+i*.081,.139,1.135-i*.041],[0,.51,0]]),polymer(PX(0x716d76),.72));
     // Mold line above the screen and the keyed battery access.
     box(unit,[1.68,.003,.009],groove,[0,.139,-1.255]);
     for(const s of [-1,1])box(unit,[.008,.003,.106],groove,[s*.716,.139,-1.31]);
@@ -475,6 +553,17 @@ window.researchTools = function researchTools(tools) {
       [cylinder(.028, .02, 20, 'z'), [-.5, -.03, 1.362]]
     ], hole);
     fuse(unit, 'dmg-slider', () => [[rounded(.085, .05, .045, .016), [-.56, .075, -1.375]]], resin);
+    fuse(unit,'dmg-switch-grip',()=>Array.from({length:4},(_,i)=>
+      [rounded(.009,.015,.03,.003),[-.59+.02*i,.102,-1.379]]),groove);
+    // The top strip and headphone port are inset into the injection moulding.
+    const power = once('dmg-power-print',()=>makeTexture(640,80,c=>{
+      c.fillStyle='#414053'; c.font='700 48px Arial';c.fillText('OFF  ◀  ▷  ON',38,57);
+    }));
+    plane(unit,.58,.072,decal(power.texture,{transparent:true,depthWrite:false}),[-.35,.141,-1.309]);
+    const jack=group(unit,[-.5,-.03,1.387]);jack.rotation.x=Math.PI/2;
+    disk(jack,.044,.007,groove,[0,0,0],32);
+    tools.ring(jack,[0,.006,0],.036,.005,metal(PX(0xafadad),.3));
+    disk(jack,.028,.009,hole,[0,.002,0],24);
     // Contrast (left) and volume (right) thumbwheels, knurled rims.
     const knurl = once('dmg-knurl', () => {
       const s = new T3.Shape(), n = 72;
@@ -590,7 +679,7 @@ window.researchTools = function researchTools(tools) {
     for(let i=0;i<4;i++)box(base,[(i===3?.32:.59)*w,.001,.006],polymer(0x675d5d),[0,.084,d*(.19+i*.057)]);
     return base;
   }
-  return { ...tools, guides, brushed, green, ochre, blue, wine, graphite, quartz, cream, point, archPath, tag, stand,
+  return { ...tools, guides, brushed, green, ochre, blue, wine, graphite, quartz, cream, point, archPath, tag, stand, plinth,
     shot, grip, move, label, fluidTexture, screen, mountingScrews, paperPad, tablet, phone, laptop, handheld,
     progressRail, conduit, documentTile};
 };

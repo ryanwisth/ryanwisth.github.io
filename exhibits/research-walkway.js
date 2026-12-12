@@ -3,26 +3,22 @@
   'use strict';
 
   const wings = {
-    paper:  { theme: [0x945945, 0xd5b4a1], spacing: 5.9, bend: [.08, -.45, -.65, -.30, .28, .65, .34, 0], angle: -.54 },
-    grader: { theme: [0x716081, 0xb6a5c2], spacing: 5.6, bend: [0, .72, 1.02, .72, 0, -.72, -1.02], angle: 1.53 },
-    phone:  { theme: [0x485c79, 0xa2b4cf], spacing: 5.6, bend: [-.25, .74, -.28, .87, -.1, .75, -.25, .48], angle: .62 },
-    family: { theme: [0x986748, 0xd9b995], spacing: 5.8, bend: [.18, .8, 1.25, 1.16, .7, .22, -.25], angle: -.65 },
-    ledger: { theme: [0x743c52, 0xc298a5], spacing: 5.7, bend: [0, 0, .64, .64, -.54, -.54, 0], angle: .58 },
-    slot:   { theme: [0x596071, 0xb7aebc], spacing: 5.9, bend: [.2, -.65, -.65, .48, .48, -.30, -.30, .32], angle: .66 }
+    paper:  { spacing: 5.9, bend: [.08, -.45, -.65, -.30, .28, .65, .34, 0], angle: -.54 },
+    grader: { spacing: 5.6, bend: [0, .72, 1.02, .72, 0, -.72, -1.02], angle: 1.53 },
+    phone:  { spacing: 5.6, bend: [-.25, .74, -.28, .87, -.1, .75, -.25, .48], angle: .62 },
+    family: { spacing: 5.8, bend: [.18, .8, 1.25, 1.16, .7, .22, -.25], angle: -.65 },
+    ledger: { spacing: 5.7, bend: [0, 0, .64, .64, -.54, -.54, 0], angle: .58 },
+    slot:   { spacing: 5.9, bend: [.2, -.65, -.65, .48, .48, -.30, -.30, .32], angle: .66 }
   };
 
   window.createResearchWalkway = function createResearchWalkway(tools, parent, { id, chapters, build, opening }) {
-    const { T, group, plate, box, metal, polymer, typePlate, disk, plane, shadow, makeTexture } = tools;
-    const { theme, spacing, bend, angle } = wings[id];
-    const [accent, stone] = theme;
+    const { T, group, box } = tools;
+    const { spacing, bend, angle } = wings[id];
     const root = group(parent);
 
     const entries = new Map();
     const ordered = new Map(chapters.map((chapter, index) => [chapter.id, index]));
 
-    let backing;
-    let finish;
-    let edge;
     let current;
     let orientation = 0;
 
@@ -37,13 +33,6 @@
       return [bend[bay - 1] || 0, 0, bay * (spacing + 1.04)];
     });
     root.visible = !opening;
-
-    function materials() {
-      if (backing) return;
-      backing=metal(0x46484e,.52);
-      finish=polymer(0x222326,.81);
-      edge=metal(stone,.34);
-    }
 
     function orientColumn(column) {
       column.node.rotation.y = column.heading - orientation;
@@ -76,28 +65,7 @@
       columns.push(column);
       orientColumn(column);
 
-      // Same plinth language as the gallery: black reveal, charcoal painted
-      // body, satin top, one engraved placard with the chapter number + tab.
-      const P = tools.product;
-      const reveal = polymer(P(0x0c0c0d), .9), paint = polymer(P(0x2f2e2d), .78), top = polymer(P(0x383735), .62);
-      shadow(node, width + .7, depth + .7, [0,-.038,.07]);
-      plate(node,width-.12,depth-.12,.06,.03,reveal,[0,-.03,0],.004);
-      plate(node,width,depth,elevation-.03,.035,paint,[0,.03,0],.012);
-      const pickMesh = plate(node,width-.004,depth-.004,.02,.034,top,[0,elevation,0],.006);
-      const badge=group(node,[0,elevation*.6,depth*.5+.014]);
-      const plaque = metal(P(0x9a958d), .38);
-      const active = new T.MeshStandardMaterial({ color: 0x9a958d, metalness: .65, roughness: .42 });
-      const art = makeTexture(1536, 160, (c, w, h) => {
-        c.fillStyle = '#8f8a82'; c.fillRect(0, 0, w, h);
-        c.font = '600 78px "Helvetica Neue", Helvetica, Arial, sans-serif';
-        c.textBaseline = 'middle'; c.textAlign = 'center';
-        const text = number + '   ' + chapter.tab;
-        c.fillStyle = 'rgba(255,255,255,.35)'; c.fillText(text, w / 2, h / 2 + 3);
-        c.fillStyle = '#1d1c1b'; c.fillText(text, w / 2, h / 2);
-      });
-      active.map = art.texture; active.bumpMap = art.texture; active.bumpScale = -.004;
-      plate(badge,2.5,.012,.26,.02,plaque,[0,-.13,0],.006).rotation.x = Math.PI/2;
-      plane(badge,2.44,.254,active,[0,0,.016],true).castShadow = false;
+      const { pickMesh, active } = tools.plinth(node,width,depth,elevation,number + '   ' + chapter.tab);
       const model = group(node,[0,elevation+.28,0]);
       model.scale.setScalar(.63);
       const diagram = build[chapter.id](model);
@@ -114,12 +82,11 @@
     function select(name = chapters[0].id) {
       const next = ordered.get(name);
       if (next === undefined || next === current) return false;
-      if (next || !opening) materials();
       const from = current ?? next;
       for (let index = Math.min(from,next) - 1; index <= Math.max(from,next) + 1; index++) ensure(index);
-      entries.get(current)?.active?.emissive.setHex(0x000000);
+      entries.get(current)?.active?.emissive.setHex(0x716756);
       current = next;
-      entries.get(current).active?.emissive.setHex(0x3a2414);
+      entries.get(current).active?.emissive.setHex(0xfff6e4);
       return true;
     }
 
@@ -202,7 +169,6 @@
         root.visible = visible;
         if (!visible) entries.get(0)?.diagram.section?.(0);
         if (visible) {
-          materials();
           ensure(1);
         }
       },
@@ -220,7 +186,7 @@
       highlight(name) {
         const hover = ordered.get(name);
         for (const [index, entry] of entries) {
-          if (entry.active) entry.active.emissive.setHex(index === current || index === hover ? 0x3a2414 : 0x000000);
+          if (entry.active) entry.active.emissive.setHex(index === current || index === hover ? 0xfff6e4 : 0x716756);
         }
       },
       point(position) {

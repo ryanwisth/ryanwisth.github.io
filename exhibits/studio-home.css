@@ -562,3 +562,72 @@ html[data-look="history"]:not(#_):not(#_) #main .vh-wrap > .studio-gallery .stud
 @media (max-width: 741px) {
   html[data-look="history"]:not(#_):not(#_) #main .vh-star .vh-poster { display: none; }
 }
+
+/* On a narrow stage the camera visits one model at a time. */
+.studio-model-caption, .studio-model-pager { display: none; }
+.studio-gallery[data-live][data-compact]:not([data-mode]),
+.studio-gallery[data-live][data-compact][data-mode="gallery"] {
+  & .studio-model-caption, & .studio-model-pager {
+    position: absolute;
+    z-index: 3;
+    left: 50%;
+    transform: translateX(-50%);
+    text-align: center;
+    color: #fff5e0;
+  }
+  & .studio-model-caption {
+    display: block;
+    top: 6%;
+    width: min(90%, 420px);
+    pointer-events: none;
+    text-wrap: balance;
+  }
+  & .studio-model-caption span { display: block; }
+  & [data-model-number] {
+    font-size: 12px;
+    font-weight: 650;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: #e2bc82;
+    margin-bottom: 9px;
+  }
+  & [data-model-title] {
+    font-size: clamp(21px, 5.9vw, 27px);
+    font-weight: 600;
+    letter-spacing: -.035em;
+    line-height: 1.13;
+  }
+  & .studio-model-pager {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    bottom: 11%;
+  }
+}
+#main .studio-model-pager button {
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  padding: 0;
+  font: inherit;
+  font-size: 22px;
+  border-radius: 24px;
+  border: 1px solid #fff2d670;
+  background: #161e29;
+  color: #fff5e0;
+  cursor: pointer;
+}
+#main .studio-model-pager [data-model-open] {
+  width: 148px;
+  font-size: 16px;
+  font-weight: 660;
+  background: #fff0d3;
+  color: #161e29;
+}
+#main .studio-model-pager button:disabled { opacity: .32; cursor: default; }
+#main .studio-model-pager button:focus-visible { outline: 2px solid #f2c784; outline-offset: 3px; }
+@media (min-aspect-ratio: 2/3) {
+  #main .studio-model-caption { display: none; }
+  #main .studio-model-pager { bottom: 3%; }
+}

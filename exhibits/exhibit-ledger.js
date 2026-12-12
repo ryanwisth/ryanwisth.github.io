@@ -14,19 +14,29 @@ window.researchScenes.ledger = function ledgerScenes(t) {
 
   // ---------- shared materials (paper, card, ink, brass, walnut) ----------
   function canvasTexture(w,h,draw){ return t.makeTexture(w,h,draw); }
-  const woodArt=canvasTexture(512,512,(c,w,h)=>{
-    c.fillStyle='#5a3920';c.fillRect(0,0,w,h);
-    for(let i=0;i<300;i++){
-      const y=(i*53.7)%h;
-      c.strokeStyle=i%3?'rgba(32,16,6,.26)':'rgba(150,98,56,.2)';
-      c.lineWidth=.8+(i%5)*.7;
-      c.beginPath();
-      for(let x=0;x<=w;x+=16){const yy=y+Math.sin(x*.012+i)*7+Math.sin(x*.043+i*.7)*2;x?c.lineTo(x,yy):c.moveTo(x,yy);}
-      c.stroke();
+  // Periodic, wavy grain: growth rings bend around the two knots and
+  // fine pores follow the same warp. Compute the veneer once per exhibit.
+  const woodArt=canvasTexture(1024,512,(c,w,h)=>{
+    const img=c.createImageData(w,h);
+    let seed=498;
+    for(let x=0;x<w;x++){
+      const a=x*TAU/w;
+      const bow=.7*Math.sin(a*2)+.4*Math.sin(a*5)+.08*Math.sin(a*13);
+      const knot=Math.pow((1+Math.cos(a-4.1))*.5,28);
+      for(let y=0;y<h;y++){
+        seed=(Math.imul(seed,1664525)+1013904223)>>>0;
+        const b=y*TAU/h;
+        const grain=b*43+bow*(Math.sin(b*2)+2)+knot*Math.sin(4*b)*5.4;
+        const pore=Math.pow(.5+.5*Math.sin(grain*3),8);
+        const v=6*Math.sin(grain)+9*Math.cos(grain-b*39)-18*pore+17*(seed/4294967296-.5);
+        const i=(y*w+x)*4;
+        img.data[i]=101+v; img.data[i+1]=55+v*.67; img.data[i+2]=31+v*.42; img.data[i+3]=255;
+      }
     }
+    c.putImageData(img,0,0);
   });
   woodArt.texture.wrapS=woodArt.texture.wrapT=T.RepeatWrapping;
-  woodArt.texture.repeat.set(.2,.55);
+  woodArt.texture.repeat.set(.112,.228);
   const edgeArt=canvasTexture(64,256,(c,w,h)=>{
     c.fillStyle='#eee4cc';c.fillRect(0,0,w,h);
     for(let y=0;y<h;y+=4){c.fillStyle=y%8?'rgba(115,92,60,.22)':'rgba(255,255,255,.45)';c.fillRect(0,y,w,1.3);}
@@ -114,8 +124,18 @@ window.researchScenes.ledger = function ledgerScenes(t) {
     t.shadow(parent,w+1.3,d+1.2,[0,-.52,.1]);
     plate(parent,w-.34,d-.34,.17,.1,M.walnutEnd,[0,-.47,0],.02);
     plate(parent,w,d,.16,.12,[M.walnut,M.walnutEnd],[0,-.28,0],.03);
+    plate(parent,w-.31,d-.31,.022,.1,M.brass,[0,-.323,0],.004);
     const blotter=plate(parent,w*blot[0],d*blot[1],.01,.03,[M.blotter,M.blotterEdge],[blot[2],-.09,0],.004);
     for(const sx of [-1,1])box(parent,[.12,.022,d*blot[1]+.03],M.leatherDark,[blot[2]+sx*(w*blot[0]/2),-.08,0]);
+    for (const edge of [-1,1]) {
+      const z=edge*(d/2-.084);
+      box(parent,[w-.35,.005,.013],M.brass,[0,-.09,z]);
+      for (const side of [-1,1]) {
+        const x=side*(w/2-.17);
+        disk(parent,.046,.007,M.brass,[x,-.089,z],24);
+        box(parent,[.045,.01,.009],M.walnutEnd,[x,-.089,z]).rotation.y=side*.5;
+      }
+    }
     return blotter;
   }
   function namePlate(parent,p,w,text,{h=.2,upright=false}={}){
@@ -147,10 +167,17 @@ window.researchScenes.ledger = function ledgerScenes(t) {
     }
     rod(g,[0,.0,-pd/2-.09],[0,.0,pd/2+.09],.07,M.leather);
     for(const e of [-1,1])rod(g,[-.06,.05,e*(pd/2+.005)],[.06,.05,e*(pd/2+.005)],.022,tabColors[0]);
+    // Gold headbands, alternating signatures at the fore edge and a cloth bookmark.
+    for (const e of [-1,1]) {
+      rod(g,[-.08,.065,e*(pd/2+.022)],[.08,.065,e*(pd/2+.022)],.018,M.brass);
+    }
     const pages=[-1,1].map(s=>{
       const block=group(g,[s*(pw/2+.005),.04,0]);
       block.rotation.z=s*.028;
       plate(block,pw-.03,pd,thick,.02,[M.pageTop,M.pageEdge],[0,0,0],.004);
+      for(let i=1;i<5;i++){
+        box(block,[pw-.075,.003,.005],M.pageEdge,[0,thick*i/5,pd/2+.005]);
+      }
       const tex=s<0?left:right;
       if(tex)block.userData.face=plane(block,pw-.06,pd-.03,paperMat(tex),[0,thick+.007,0]);
       return block;
@@ -192,7 +219,9 @@ window.researchScenes.ledger = function ledgerScenes(t) {
       c.fillStyle='#f6f0e2';c.fillRect(tx-tw/2,0,tw,tabPx+8);c.fillRect(0,tabPx,W,H-tabPx);
       for(let i=0;i<500;i++){c.fillStyle=i%3?'rgba(110,84,50,.07)':'rgba(255,255,255,.4)';c.fillRect((i*137.7)%W,tabPx+(i*91.3)%(H-tabPx),2,.7);}
       const body=H-tabPx;
-      c.fillStyle='#24355a';c.font='700 '+Math.round(tabPx*.78)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';
+      c.fillStyle=['#962e23','#1a514b','#234266'][tab+1] || '#3c4053';
+      c.fillRect(tx-tw/2,0,tw,tabPx+2);
+      c.fillStyle='#fff8e8';c.font='700 '+Math.round(tabPx*.78)+'px Georgia, serif';c.textAlign='center';c.textBaseline='middle';
       c.fillText(id,tx,tabPx*.56);
       c.textAlign='left';c.textBaseline='alphabetic';
       c.strokeStyle='rgba(185,52,48,.75)';c.lineWidth=2.4;
@@ -349,6 +378,11 @@ window.researchScenes.ledger = function ledgerScenes(t) {
     paperGround(c,w,h,-1);
     const top=h*.17,step=h*.072;
     ruling(c,w,h,top,step,{cols:[.3,.82]});
+    c.fillStyle='#2f3933'; c.font='italic 600 '+Math.round(h*.046)+'px Georgia, serif';
+    c.fillText('Claim register',w*.16,top-h*.025);
+    for(const [title,x] of [['ID',.176],['Statement',.33],['Ref.',.836]]) {
+      typed(c,w*x,top+step*.69,title,step*.39,'#734438');
+    }
   }
   function report(parent){
     desk(parent);
@@ -384,10 +418,14 @@ window.researchScenes.ledger = function ledgerScenes(t) {
     box(tray,[2.5,.58,.07],M.walnut,[0,.31,-1.02]);
     box(tray,[2.5,.2,.07],M.walnut,[0,.12,1.02]);
     for(const s of [-1,1]){const side=box(tray,[.07,.4,2.1],M.walnut,[s*1.22,.21,0]);side.castShadow=true;}
-    box(tray,[.5,.1,.012],M.brass,[0,.14,1.06]);
+    namePlate(tray,[0,.129,1.072],.76,'CLAIMS',{h:.13,upright:true});
+    for(const side of [-1,1]) {
+      box(tray,[.052,.202,.026],M.brass,[side*1.157,.12,1.06]);
+      box(tray,[.06,.011,2.03],M.brass,[side*1.22,.408,0]);
+    }
     rod(tray,[0,.09,-1.0],[0,.09,1.0],.016,M.brass);
     const cards=reportLines.map(([id,text],i)=>indexCard(parent,[0,0,0],id,text,2.0,.62,{tab:[-1,0,1][i]}));
-    const slots=[0,1,2].map(i=>[tx,Y0+.26+.02*(2-i),tz-.62+.43*i]);
+    const slots=[0,1,2].map(i=>[tx,Y0+.287+.038*(2-i),tz-.575+.544*i]);
     const startOf=i=>book.at(-1,.5,spots[i].y/CH-.02,.012);
     // Provenance thread from the report line to card B.
     const thread=rod(parent,[0,0,0],[0,1,0],.008,M.thread);
@@ -396,7 +434,7 @@ window.researchScenes.ledger = function ledgerScenes(t) {
       ports:{claimB:cards[1].tile},
       carry:{claimB:()=>({node:cards[1].tile,width:2.0})},
       part:cards[1].tile,
-      shot:{...shot([.1,.45,0],8.65,5.62,.2,.64),minPitch:.42},
+      shot:{...shot([.1,.25,0],8.95,5.38,.16,.73),minPitch:.42},
       grasp:({amount})=>instr.grasp(amount),
       update({amount,variant}){
         instr.set(amount);

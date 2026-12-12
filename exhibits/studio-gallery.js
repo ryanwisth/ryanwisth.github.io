@@ -18,6 +18,12 @@
       const reset = get('[data-gallery-reset]');
       const signsPanel = get('.studio-gallery-signs');
       const signs = new Map([...signsPanel.querySelectorAll('a')].map(link => [link.dataset.galleryLabel, link]));
+      const modelTitle = get('[data-model-title]');
+      const modelNumber = get('[data-model-number]');
+      const modelOpen = get('[data-model-open]');
+      const previous = get('[data-model-prev]');
+      const next = get('[data-model-next]');
+      const order = [...signs.keys()];
       const overlay = get('.studio-gallery-lesson-bar');
       const heading = get('[data-gallery-lesson-title]');
       const back = get('[data-gallery-back]');
@@ -56,6 +62,21 @@
         if (reader || grip) {
           reader?.labels(labels, width, height, grip, component);
           return;
+        }
+        const compact = width < 700;
+        this.toggleAttribute('data-compact', compact);
+        if (compact && labels.length) {
+          const distance = p => Math.abs(p.x-width/2);
+          const { id } = labels.reduce((near, p) => distance(p) < distance(near) ? p : near);
+          if (modelOpen.dataset.modelOpen !== id) {
+            const index = order.indexOf(id);
+            modelOpen.dataset.modelOpen = id;
+            modelNumber.textContent = 'Model ' + (index+1) + ' of ' + order.length;
+            modelTitle.textContent = window.researchChapters[id][0].title;
+            modelOpen.setAttribute('aria-label','Explore ' + signs.get(id).textContent);
+            previous.disabled = index === 0;
+            next.disabled = index === order.length-1;
+          }
         }
         // The visible name is the engraved placard in the scene; the link is a
         // hit area over it (shown on keyboard focus). Off-screen plinths on a
@@ -165,6 +186,9 @@
         event.preventDefault();
         unavailable();
       }, { signal });
+      previous.addEventListener('click', () => this.scene?.stepGallery(-1), { signal });
+      next.addEventListener('click', () => this.scene?.stepGallery(1), { signal });
+      modelOpen.addEventListener('click', () => open(modelOpen.dataset.modelOpen), { signal });
       reset.addEventListener('click', () => this.scene?.reset(), { signal });
       back.addEventListener('click', returnToRoom, { signal });
       controlsButton.addEventListener('click', () => {

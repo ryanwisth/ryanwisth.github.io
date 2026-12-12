@@ -33,7 +33,7 @@
   }
 
   const openings = [
-    ['paper', 'stack', 0], ['grader', 'overlay', .71], ['phone', 'sessions', .63],
+    ['paper', 'stack', .72], ['grader', 'overlay', .54], ['phone', 'sessions', .94],
     ['family', 'tree', .85], ['ledger', 'report', .74], ['slot', 'trade', .65]
   ];
   async function prepare(ids) {

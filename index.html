@@ -16,14 +16,14 @@
 <script>document.documentElement.className="js";try{var t=localStorage.getItem("theme");if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="exhibits/paper-pro-lab.css?v=20261206p3">
-<link rel="stylesheet" href="exhibits/studio-home.css?v=20261206p3">
-<script defer src="exhibits/research-loader.js?v=20261207push"></script>
+<link rel="stylesheet" href="exhibits/studio-home.css?v=20261212studio">
+<script defer src="exhibits/research-loader.js?v=20261212studio"></script>
 <script defer src="exhibits/studio-preview.js?v=20261206p3"></script>
 <script defer src="exhibits/paper-pro-chapters.js?v=20261206p3"></script>
 <script defer src="exhibits/research-chapters.js?v=20261206p3"></script>
 <script defer src="exhibits/research-technical.js?v=20261206p3"></script>
 <script defer src="exhibits/research-exhibit.js?v=20261206p3"></script>
-<script defer src="exhibits/studio-gallery.js?v=20261206p3"></script>
+<script defer src="exhibits/studio-gallery.js?v=20261212studio"></script>
 <link rel="stylesheet" href="read-drawer.css?v=r2">
 <script defer src="read-drawer.js?v=r3"></script>
 <script src="look.js?v=20261207r1"></script>
@@ -52,10 +52,19 @@
       </header>
       <div class="studio-gallery-room pp-lab-stage">
         <picture class="studio-gallery-poster" aria-hidden="true">
-          <source media="(max-width: 741px)" srcset="img/studio-gallery-compact.webp">
-          <img src="img/studio-gallery-wide.webp" width="1620" height="762" alt="">
+          <source media="(max-width: 741px)" srcset="img/studio-gallery-compact.webp?v=20261212studio">
+          <img src="img/studio-gallery-wide.webp?v=20261212studio" width="1620" height="762" alt="">
         </picture>
         <canvas data-pp-canvas tabindex="0" aria-label="Six project models in one gallery. Drag or use the arrow keys to turn the room. Select an object or its label to open the exhibit."></canvas>
+        <div class="studio-model-caption" aria-live="polite" aria-atomic="true">
+          <span data-model-number></span>
+          <span data-model-title></span>
+        </div>
+        <div class="studio-model-pager" role="group" aria-label="Browse 3D models">
+          <button type="button" data-model-prev aria-label="Previous model">←</button>
+          <button type="button" data-model-open>Explore model</button>
+          <button type="button" data-model-next aria-label="Next model">→</button>
+        </div>
         <div class="studio-gallery-signs">
           <a href="paper-grader.html#screen" data-gallery-label="paper">Paper Pro</a>
           <a href="paper-grader.html#grader-3d" data-gallery-label="grader">AI Grader</a>

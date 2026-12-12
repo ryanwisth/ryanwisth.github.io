@@ -61,6 +61,7 @@ window.researchScenes.phone = function phoneScenes(t) {
         c.fillStyle=P.line;c.fillRect(0,140,w,2);
       }
       draw?.(c,w,h);
+      rr(c,w/2-69,h-24,138,6,3,fg);
       if(dim)grey(c,w,h,dim);
     },lock?['#2B3550','#121626']:[P.bg,P.bg]);
   }
@@ -110,7 +111,7 @@ window.researchScenes.phone = function phoneScenes(t) {
   const anodized=()=>metal(product(0x3b3e46),.42);
   function rig(parent){
     stand(parent,-.05,.12,8.6,4.0,0x4b6560);
-    const desk=laptop(parent,[-2.31,-.134,-.07],1.18);
+    const desk=laptop(parent,[-2.31,-.049,-.07],1.18);
     const pocket=phone(parent,[2.72,.51,.11],1.18,0x8cb1b0);
     pocket.device.rotation.x=.40;
     pocket.device.rotation.y=.06;
@@ -122,21 +123,31 @@ window.researchScenes.phone = function phoneScenes(t) {
   function dock(parent){
     const a=alu();
     const g=group(parent,[2.72,.51,.11]);g.rotation.set(.40,.06,0);
-    plate(g,.92,1.5,.035,.12,a,[0,-.19,-.15],.012);
+    const grip=polymer(product(0x1d232c),.8);
+    const brass=metal(product(0xd0a064),.28);
+    plate(g,1.10,1.58,.052,.16,a,[0,-.214,-.13],.012);
+    plate(g,1.05,1.53,.022,.14,grip,[0,-.15,-.13],.01);
+    plate(parent,1.94,3.43,.018,.18,anodized(),[2.72,-.18,.12],.01);
+    for(const s of [-1,1]) {
+      const pivot=disk(g,.081,.061,brass,[s*.56,-.18,-.34],36);
+      pivot.rotation.z=Math.PI/2;
+      disk(pivot,.034,.065,grip,[0,0,0],32);
+      plate(g,.24,.115,.18,.036,a,[s*.55,-.17,1.61],.012);
+      plate(g,.208,.057,.15,.022,grip,[s*.55,-.14,1.545],.009);
+    }
     rod(parent,[2.72,.38,-.12],[2.75,-.15,-.72],.055,a);
     disk(parent,.36,.035,a,[2.75,-.165,-.72],64);
-    plate(parent,1.55,.2,.05,.05,a,[2.76,-.2,1.62],.015);
-    box(parent,[1.5,.09,.035],a,[2.76,-.12,1.71]);
+    t.ring(parent,[2.75,-.144,-.72],.313,.009,brass);
   }
 
   // A light trace inlaid in the plinth: a dark groove, a dim fibre, a lit
   // section that can grow in either direction, and instanced pulses.
-  const ROUTE=[[2.25,-.178,1.42],[1.45,-.178,1.25],[.7,-.178,.72],[.05,-.178,-.05],[-.3,-.178,-.45],[-.5,-.178,-.57]];
+  const ROUTE=[[1.82,-.158,1.3],[1.45,-.178,1.25],[.7,-.178,.72],[.05,-.178,-.05],[-.3,-.178,-.45],[-.5,-.178,-.57]];
   function trace(parent,pts=ROUTE){
     const curve=new T.CatmullRomCurve3(pts.map(p=>new T.Vector3(...p)));
     const S=220,R=12;
     t.mesh(parent,new T.TubeGeometry(curve,S,.042,R,false),polymer(product(0x18181c),.36));
-    const fibre=new T.MeshStandardMaterial({color:0x4a4038,roughness:.22,metalness:.1});
+    const fibre=new T.MeshStandardMaterial({color:0xd5a368,roughness:.22,metalness:.1});
     t.mesh(parent,new T.TubeGeometry(curve,S,.022,R,false),fibre).position.y=.012;
     const litMat=lightGuide(0xffa860);
     const lit=t.mesh(parent,new T.TubeGeometry(curve,S,.034,R,false),litMat);
@@ -144,6 +155,14 @@ window.researchScenes.phone = function phoneScenes(t) {
     for(const end of [pts[0],pts.at(-1)]){
       disk(parent,.09,.03,anodized(),[end[0],end[1]+.005,end[2]],32);
       disk(parent,.05,.034,lightGuide(0xffd2a8),[end[0],end[1]+.01,end[2]],24);
+    }
+    // Copper couplers around the light path, following the tangent of the fibre.
+    const collar = metal(product(0xc69655),.3);
+    const axis = new T.Vector3(0,1,0);
+    for(const u of [.06,.1,.90,.94]){
+      const p=curve.getPointAt(u); p.y+=.012;
+      const clip=disk(parent,.051,.027,collar,p.toArray(),24);
+      clip.quaternion.setFromUnitVectors(axis,curve.getTangentAt(u));
     }
     // Soft light pools on the stone at each end: the arrival is lit.
     const poolArt=makeTexture(256,256,(c,w,h)=>{const g=c.createRadialGradient(w/2,h/2,0,w/2,h/2,w/2);
@@ -266,7 +285,7 @@ window.researchScenes.phone = function phoneScenes(t) {
         },
         continueWith: id => id === 'stream' ? view(true) : null,
         ...(live ? { shot:shot([-.1,.55,.05],8.6,4.6,.05,.22), shotStyle:'eye' }
-          : { shot:{...shot([.05,.8,.05],9.0,4.8,-.2,.52),minPitch:.38,phoneWidth:5.4} }),
+          : { shot:{...shot([.05,.65,.05],9.54,5.08,-.16,.54),minPitch:.38,phoneWidth:9.35} }),
         grasp:({amount})=>ctl.grasp(amount),
         update({amount,variant}){
           if (!live) selectedSession = variant;
@@ -315,12 +334,12 @@ window.researchScenes.phone = function phoneScenes(t) {
           // Pass 3: the Mac display idles dim until the reply lands, then
           // wakes on the delivered reply; the phone list lights the sent row.
           const wake=smooth((amount-.72)/.16);
-          glow(desk.surface,mix(.35,1.32,wake));
+          glow(desk.surface,mix(.81,1.32,wake));
           ctl.set(amount,'Send the reply',variant?'Tests session ID':'Build session ID');
           const sig=['S',variant,amount>.06,done,Math.round(wake*4)].join(':');
           if(key!==sig){
             key=sig;
-            macUI(desk,{title:titles[variant],selected:variant,lit:done,dim:.55*(1-wake),draw(c,r){
+            macUI(desk,{title:titles[variant],selected:variant,lit:done,dim:.22*(1-wake),draw(c,r){
               tx(c,titles[variant],r.x,r.y+6,30,P.text,720,'left',r.w);
               tx(c,done?'Reply appended to the selected ID':'Working on this Mac',r.x,r.y+44,22,done?P.accent:P.mute,620,'left',r.w);
               ['Reading the test log','Found the flaky case'].forEach((s,i)=>tx(c,s,r.x,r.y+110+i*52,26,P.mute,520));
@@ -644,7 +663,7 @@ window.researchScenes.phone = function phoneScenes(t) {
     return {
       switches: [{mesh:pocket.surface,cycle:1}],
       part: beads[0],
-      shot:{...shot([.2,.7,.3],8.4,4.8,-.5,.4),minPitch:.25,phoneWidth:5.6},
+      shot:{...shot([.2,.7,.3],8.4,4.8,-.5,.4),minPitch:.25,phoneWidth:9.3},
       grasp:({amount})=>ctl.grasp(amount),
       update({amount,variant}){
         const hit=.6;
@@ -756,7 +775,7 @@ window.researchScenes.phone = function phoneScenes(t) {
     const captions=['Cloud copy','Remote Control','Private phone client'];
     const setups=[0,1,2].map(i=>{
       const x=(i-1)*2.9;
-      const computer=laptop(parent,[x,-.134,-.45],.74);
+      const computer=laptop(parent,[x,-.098,-.45],.74);
       return {computer,x};
     });
     const drawSetup=(i,on)=>{
@@ -805,7 +824,7 @@ window.researchScenes.phone = function phoneScenes(t) {
               tx(c,s,40,218+j*96,24,j===0?'#FFFFFF':P.text,660,'left',w-80);});
           }});
         }
-        setups.forEach(({computer},i)=>{computer.device.position.y=-.134+(n===i?.18:0);});
+        setups.forEach(({computer},i)=>{computer.device.position.y=-.098+(n===i?.18:0);});
         return [tag([(n-1)*2.9,1.6,-.9],['Project copy','One enabled chat','Existing Mac chats'][n],'light')];
       }
     };

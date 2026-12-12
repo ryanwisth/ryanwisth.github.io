@@ -62,6 +62,10 @@ window.paperProScenes = function paperProScenes(tools) {
     const matte = glass(0xede8db,.10);
     matte.roughness = .35; matte.clearcoatRoughness = .3;
     plate(device, face - .018, inkDepth - .033, .006, .062, matte, [faceX,.097,-.04], .004);
+    // Insulated ligatures and the stamped edge of the spine.
+    for (let k = -1; k <= 1; k++) {
+      disk(device, .026, .009, polished, [-2.045, .057, k * .11], 24);
+    }
     // The Marker rests against the magnet strip.
     const pen = group(parent, [-width / 2 - .1, -.03, .1]);
     pen.rotation.x = Math.PI / 2;
@@ -174,6 +178,32 @@ window.paperProScenes = function paperProScenes(tools) {
     context.fillStyle = '#5e625e';
     context.font = '450 ' + Math.round(width * .028) + 'px system-ui';
     context.fillText(mode === 'compare' ? 'Source image and modeled output' : 'Illustrative display sample', inset, y + h + height * .055, face);
+    // Calibration chart stays on the cutaway's e-ink sample. The lower half
+    // carries ink patches, a neutral ramp and a fine line registration test.
+    if (title === 'Color e-ink' && mode === 'color') {
+      context.save();
+      context.translate(inset,height*.66);
+      context.scale(face,face);
+      context.fillStyle='#343835';
+      context.font='600 .043px system-ui';
+      context.fillText('PIGMENT SAMPLES',0,0);
+      ['#47797a','#a25b66','#cfac42','#faf7ea'].forEach((ink,i)=>{
+        const x=.254*i;
+        context.fillStyle=ink;
+        context.fillRect(x,.045,.232,.24);
+        context.fillStyle=i===3?'#45463f':'#fffdf2';
+        context.font='700 .055px system-ui';
+        context.fillText('CMYW'[i],x+.02,.25);
+      });
+      for(let i=0;i<12;i++) {
+        const v=38+i*17;
+        context.fillStyle='rgb('+v+','+v+','+v+')';
+        context.fillRect(i/12,.32,.081,.11);
+      }
+      context.fillStyle='#353934';
+      for(let i=0;i<72;i++) context.fillRect(i/72,.49,.002+i*.0001,.08);
+      context.restore();
+    }
     texture.needsUpdate = true;
   }
 
@@ -215,7 +245,13 @@ window.paperProScenes = function paperProScenes(tools) {
     const sheets = [];
     let pixel;
     let pixelWell;
-    const coverGlass = glass(0xc7dcd8, .22);
+    const coverGlass = glass(real(0x82c7d2), .22);
+    const cutEdge = new T.MeshStandardMaterial({color:0x56838e,metalness:.31,roughness:.24,
+      transparent:true,opacity:.82,depthWrite:false});
+    const guideEdge = new T.MeshStandardMaterial({color:0xe8b36c,metalness:.52,roughness:.33,
+      transparent:true,opacity:.85,depthWrite:false});
+    const sleeve = metal(real(0xc8b383), .34);
+    const carriers = [];
     const lightGuide = glass(real(0xe9f3f0), .2);
     const sampleX = .04;
     const sampleZ = 1.42;
@@ -230,10 +266,26 @@ window.paperProScenes = function paperProScenes(tools) {
     for (let i = 0; i < 4; i++) {
       const sheet = group(surface.device, [x, 0, -.04]);
       sheets.push(sheet);
+      // Each layer travels on two bronze bushings. The slots allow a slight
+      // lateral stagger while the guide posts stay fixed to the case.
+      const carriage = group(sheet);
+      carriers.push(carriage);
+      for (const side of [-1,1]) {
+        const z = side*(L/2+.07);
+        disk(carriage,.053,.063,sleeve,[0,.018,z],32);
+        box(carriage,[.082,.027,.092],sleeve,[0,.013,side*L/2]);
+      }
       if (i === 0) {
         plate(sheet, W, L, .05, .03, polymer(real(0x223033), .45), [0, 0, 0], .011);
         plane(sheet, W - .075, L - .11, decal(traceTexture(640, 1800, 242, 0)), [0, .064, 0]);
-        const contact = metal(real(0xc69d68), .44);
+        const contact = metal(real(0xe3b667), .32);
+        // Driver packages and their solder lands on the backplane.
+        const packageBody=polymer(real(0x142327),.54);
+        for (let n=0; n<4; n++) {
+          const z=(n-1.5)*1.12;
+          plate(sheet,.15,.73,.022,.016,packageBody,[-.45,.067,z],.004);
+          box(sheet,[.018,.013,.66],contact,[-.348,.073,z]);
+        }
         for (let pin = 0; pin < 26; pin++) box(sheet, [.019, .009, .088], contact, [(pin - 12.5) * .038, .066, L / 2 - .07]);
       } else if (i === 1) {
         plate(sheet, W, L, .04, .03, polymer(real(0x3a393d), .6), [0, 0, 0], .011);
@@ -246,11 +298,11 @@ window.paperProScenes = function paperProScenes(tools) {
           box(pixelWell, [.146, .008, .008], edge, [0, 0, side * .05]);
         }
       } else if (i === 2) {
-        plate(sheet, W, L, .02, .03, lightGuide, [0, 0, 0], .008);
+        plate(sheet, W, L, .02, .03, [lightGuide, guideEdge], [0, 0, 0], .008);
         box(sheet, [W * .94, .036, .05], metal(real(0x2c2d30), .4), [0, .012, -L / 2 + .03]);
         for (let led = 0; led < 9; led++) bead(sheet, .014, ink(real(0xfff4dc)), [(led - 4) * .125, .03, -L / 2 + .06]);
       } else {
-        plate(sheet, W, L, .03, .03, coverGlass, [0, 0, 0], .01);
+        plate(sheet, W, L, .03, .03, [coverGlass, cutEdge], [0, 0, 0], .01);
         const border = metal(0xbac8c6, .53);
         for (const side of [-1, 1]) rod(sheet, [side * .586, .04, -L / 2 + .02], [side * .586, .04, L / 2 - .02], .009, border);
       }
@@ -259,7 +311,9 @@ window.paperProScenes = function paperProScenes(tools) {
     const pins = group(surface.device, [x, .06, -.04]);
     for (const z of [-L / 2 - .07, L / 2 + .07]) {
       rod(pins, [0, 0, z], [0, 2.5, z], .018, kit.steel);
-      disk(pins, .05, .03, kit.anodised, [0, .01, z], 32);
+      disk(pins, .064, .03, kit.anodised, [0, .01, z], 32);
+      disk(pins, .046, .046, sleeve, [0, 2.50, z], 32);
+      disk(pins, .024, .008, kit.anodised, [0, 2.526, z], 24);
     }
     const lift = kit.control(parent, [2.42, .1, 2.2], [2.42, 2.25, 2.2], { radius: .075, posts: -.11 });
     const meter = kit.readout(parent, [2.95, -.04, 2.15], .9, .3, { tilt: 1.2, yaw: -.45 });
@@ -270,11 +324,12 @@ window.paperProScenes = function paperProScenes(tools) {
       ports: { pixel },
       details: { pixel: { anchor: pixel, scale: .0268 } },
       section(amount) {
-        coverGlass.opacity = mix(.27, .015, amount);
+        cutEdge.opacity = guideEdge.opacity = mix(.82,.03,amount);
+        coverGlass.opacity = mix(.24, .015, amount);
         lightGuide.opacity = mix(.2, .03, amount);
       },
       part: pixelWell,
-      shot: { yaw: .83, pitch: .6, minPitch: .3, scale: 5.93, width: 7.3, target: [.35, 1.0, .29], phoneWidth: 5.8 },
+      shot: { yaw: .83, pitch: .6, minPitch: .3, scale: 5.93, width: 7.3, target: [.35, 1.0, .29], phoneWidth: 7.9 },
       grasp({ amount }) {
         return { point: [2.42, mix(.1, 2.25, amount), 2.2], from: [2.42, .1, 2.2], to: [2.42, 2.25, 2.2] };
       },
@@ -282,14 +337,13 @@ window.paperProScenes = function paperProScenes(tools) {
         const heights = [.3, 1.0, 1.65, 2.25];
         sheets.forEach((sheet, i) => {
           const s = smooth(amount * 1.25 - i * .08);
-          // Collapsed layers sit inside the device: the gallery shows a plain Paper Pro.
-          sheet.visible = amount > .02;
-          sheet.position.y = .072 + i * .05 + heights[i] * s;
-          sheet.position.x = x + i * .12 * s;
+          // The collapsed stack still exposes the pigment surface.
+          sheet.position.y = .072 + i * .055 + heights[i] * s;
+          sheet.position.x = x + i * .086 * s;
+          carriers[i].position.x = x - sheet.position.x;
         });
         labelled.forEach((layer, k) => { stackLabels[k].point[1] = sheets[layer].position.y + .13; });
-        pins.visible = amount > .02;
-        pins.scale.y = Math.max(.02, smooth(amount * 1.6));
+        pins.scale.y = (sheets[3].position.y + .042) / 2.5;
         lift.set(amount);
         meter.set([rangeName], { bar: amount });
         if (!imageReady || !surface.display.texture.userData.hasCard) {
@@ -358,8 +412,8 @@ window.paperProScenes = function paperProScenes(tools) {
       part: { object: surface.screen, anchor: [0, .40, 0] },
       shotStyle: compare ? undefined : 'overhead',
       shot: compare
-        ? { yaw: -.42, pitch: .92, minPitch: .5, scale: 6.0, width: 5.6, phoneWidth: 4.95, target: [0, .06, -.25] }
-        : { yaw: .37, pitch: 1.03, scale: 6.45, width: 6.25, phoneWidth: 4.95, target: [.02, .06, .02] },
+        ? { yaw: -.42, pitch: .92, minPitch: .5, scale: 6.0, width: 5.6, phoneWidth: 6.62, target: [0, .06, -.25] }
+        : { yaw: .37, pitch: 1.03, scale: 6.45, width: 6.25, phoneWidth: 6.62, target: [.02, .06, .02] },
       grasp({ amount, variant }) {
         if (compare || variant === 5) {
           const at = compare ? splitX : regionX;

@@ -52,7 +52,7 @@ window.researchScenes.family = function familyScenes(t) {
     }
   });
   const knurlTex=tiled(knurlArt,10,3);
-  const brassHex=0xb08d58, bronzeHex=0x9a7448;
+  const brassHex=0xe5b668, bronzeHex=0x9a7448;
   const knurled=new T.MeshStandardMaterial({color:0xc9c2b5,metalness:.95,roughness:.34,
     map:knurlTex,bumpMap:knurlTex,bumpScale:1.4,roughnessMap:knurlTex});
   const steel=new T.MeshStandardMaterial({color:0xd2cdc4,metalness:.96,roughness:.2,envMapIntensity:1.2});
@@ -68,8 +68,8 @@ window.researchScenes.family = function familyScenes(t) {
       c.font='700 '+Math.floor(H*font)+'px '+(mono?'ui-monospace, monospace':'Georgia, serif');
       c.fillText(text,W/2,H*.53,W-44);
     });
-    return new T.MeshStandardMaterial({color,metalness:.9,roughness:.36,map:art.texture,
-      bumpMap:art.texture,bumpScale:1.6});
+    return new T.MeshStandardMaterial({color,metalness:.45,roughness:.48,map:art.texture,
+      bumpMap:art.texture,bumpScale:-.006,emissive:0x57371a,emissiveMap:art.texture});
   }
   function brassPlate(parent,p,w,h,text,options={}){
     const g=group(parent,p);
@@ -228,46 +228,64 @@ window.researchScenes.family = function familyScenes(t) {
     const count=i=>{ if(carried[i]>=0) return carried[i]; carried[i]=0;
       let n=0; for(const c of children[i]) n+=1+count(c); return carried[i]=n; };
     people.forEach((_,i)=>count(i));
-    const girth=i=>Math.min(.118,.0125+.0061*Math.sqrt(carried[i]+1));
-    const barkMat=new T.MeshStandardMaterial({vertexColors:true,map:barkTex,bumpMap:barkTex,bumpScale:2.2,
-      roughnessMap:barkTex,roughness:.82,metalness:.78,envMapIntensity:1.25});
+    const girth=i=>Math.min(.13,.015+.0069*Math.sqrt(carried[i]+1));
+    const barkMat=new T.MeshStandardMaterial({vertexColors:true,map:barkTex,bumpMap:barkTex,bumpScale:.095,
+      roughnessMap:barkTex,roughness:.58,metalness:.72,envMapIntensity:1.25});
     const branches=branchBuffer(edges.length);
     const wood=mesh(graph,branches.geometry,barkMat);
     wood.frustumCulled=false;
     const glowBuf=branchBuffer(16,9,12);
     const glow=mesh(graph,glowBuf.geometry,lightGuide(0xffcf73));
     glow.frustumCulled=false;glow.castShadow=false;
-    const knotMat=new T.MeshStandardMaterial({map:barkTex,bumpMap:barkTex,bumpScale:2.2,roughnessMap:barkTex,
-      roughness:.82,metalness:.78,envMapIntensity:1.25});
+    const knotMat=new T.MeshStandardMaterial({map:barkTex,bumpMap:barkTex,bumpScale:.095,roughnessMap:barkTex,
+      roughness:.58,metalness:.72,envMapIntensity:1.25});
     const knots=new T.InstancedMesh(new T.SphereGeometry(1,16,12),knotMat,people.length);
     // Cast cup with a beaded rim, holding a round enamel bead: reads as a
     // coloured bead from every side, seated in bronze on its knot.
-    const bezelGeo=new T.LatheGeometry([[.001,-.55],[.5,-.5],[.86,-.25],[1.02,.06],[.92,.14],[.8,.02]].map(([r,y])=>new T.Vector2(r,y)),24);
-    const enamelGeo=new T.SphereGeometry(.84,22,14).translate(0,.2,0);
+    const bezelGeo=new T.LatheGeometry([[.001,-.6],[.5,-.47],[.88,-.26],[.97,-.14],[.97,.04],[1.02,.085],[1.02,.17],[.94,.24],[.83,.24],[.81,.07]].map(([r,y])=>new T.Vector2(r,y)),24);
+    // A turned stepped rim around a convex, translucent-looking cabochon.
+    const enamelGeo=new T.SphereGeometry(.86,22,14).scale(1,.84,1).translate(0,.28,0);
     const bezels=new T.InstancedMesh(bezelGeo,new T.MeshStandardMaterial({metalness:.92,roughness:.3,
-      bumpMap:knurlTex,bumpScale:.4,envMapIntensity:1.3}),people.length);
+      bumpMap:knurlTex,bumpScale:.013,envMapIntensity:1.5}),people.length);
     const enamel=new T.InstancedMesh(enamelGeo,new T.MeshPhysicalMaterial({roughness:.2,metalness:.05,
       clearcoat:1,clearcoatRoughness:.06,envMapIntensity:1.1}),people.length);
     for(const m of [knots,bezels,enamel]){m.castShadow=m.receiveShadow=true;m.frustumCulled=false;graph.add(m);}
     // Root flare: the trunk is planted in the base.
     const flare=[[.001,-.095],[.46,-.095],[.36,-.07],[.25,-.03],[.18,.03],[.145,.09],[.13,.13]].map(([r,y])=>new T.Vector2(r,y));
     const root=mesh(graph,new T.LatheGeometry(flare,40),new T.MeshStandardMaterial({color:0xb08a5e,map:barkTex,
-      bumpMap:barkTex,bumpScale:2.2,roughnessMap:barkTex,roughness:.82,metalness:.78}));
+      bumpMap:barkTex,bumpScale:.095,roughnessMap:barkTex,roughness:.58,metalness:.72}));
     const pos=people.map(()=>new T.Vector3()),face=people.map(()=>new T.Vector3());
     const pen=new T.Object3D(),col=new T.Color();
     const bronze=new T.Color(0xb08a5e),gold=new T.Color(0xffcf73);
     const patina=regions.map(hex=>new T.Color(hex).lerp(bronze,.86));
     const hsl={};
-    const deep=regions.map(hex=>{const c=new T.Color(hex);c.getHSL(hsl);return c.setHSL(hsl.h,Math.min(1,hsl.s*1.15+.1),hsl.l*.62);});
+    const deep=regions.map(hex=>{const c=new T.Color(hex);c.getHSL(hsl);return c.setHSL(hsl.h,Math.min(1,hsl.s*1.15+.1),hsl.l*.72);});
     const centralCol=new T.Color(0xc49a66);
     const ash=new T.Color(0x6b625a);
     // Engraved base: polar distance rings, 12 bearings, a graduated rim.
     disk(graph,2.12,.07,darkBronze,[0,-.128,0],160);
-    const baseArt=makeTexture(1024,1024,(c,w)=>{
-      const g=c.createRadialGradient(w/2,w/2,40,w/2,w/2,w/2);g.addColorStop(0,'#5a4634');g.addColorStop(1,'#2e241c');
+    // A brass bezel, stepped foot and a recessed enamel dial below the tree.
+    const spun=metal(t.product(0xdba95f),.27);
+    const profile=[[1.95,-.17],[2.12,-.17],[2.18,-.151],[2.18,-.132],
+      [2.13,-.126],[2.13,-.101],[2.15,-.094],[2.15,-.072],[2.135,-.063],[2.08,-.063],[2.074,-.094]];
+    mesh(graph,new T.LatheGeometry(profile.map(p=>new T.Vector2(...p)),144),spun);
+    ring(graph,[0,-.084,0],.47,.016,spun);
+    disk(graph,.40,.036,spun,[0,-.079,0],96);
+    const baseArt=makeTexture(1536,1536,(c,w)=>{
+      const g=c.createRadialGradient(w/2,w/2,40,w/2,w/2,w/2);g.addColorStop(0,'#1a5955');g.addColorStop(1,'#061b22');
       c.fillStyle=g;c.fillRect(0,0,w,w);
-      c.translate(w/2,w/2);c.strokeStyle='#d6b47c';
+      c.translate(w/2,w/2);c.strokeStyle='#d8bb80';
       const k=w/2/2.1;
+      // Alternate facets follow the same twelve bearings as the branches.
+      for(let i=0;i<12;i++) {
+        c.save(); c.rotate(i*Math.PI/6);
+        const tip=i%3===0 ? 1.88 : 1.49;
+        c.fillStyle='#c9b277aa';c.beginPath();
+        c.moveTo(0,-.45*k);c.lineTo(-.10*k,-.80*k);c.lineTo(0,-tip*k);c.fill();
+        c.fillStyle='#73613daa';c.beginPath();
+        c.moveTo(0,-.45*k);c.lineTo(.10*k,-.80*k);c.lineTo(0,-tip*k);c.fill();
+        c.restore();
+      }
       for(let r=1;r<=5;r++){c.lineWidth=r===5?6:3.5;c.beginPath();c.arc(0,0,r*.411*k,0,Math.PI*2);c.stroke();}
       c.lineWidth=2.5;
       for(let i=0;i<12;i++){const a=i*Math.PI/6;c.beginPath();c.moveTo(Math.sin(a)*.2*k,Math.cos(a)*.2*k);c.lineTo(Math.sin(a)*2.06*k,Math.cos(a)*2.06*k);c.stroke();}
@@ -275,7 +293,7 @@ window.researchScenes.family = function familyScenes(t) {
         c.beginPath();c.moveTo(Math.sin(a)*(2.07-l)*k,Math.cos(a)*(2.07-l)*k);c.lineTo(Math.sin(a)*2.07*k,Math.cos(a)*2.07*k);c.stroke();}
     });
     const baseTop=mesh(graph,new T.CircleGeometry(2.08,128),new T.MeshStandardMaterial({map:baseArt.texture,
-      bumpMap:baseArt.texture,bumpScale:-1.2,metalness:.74,roughness:.42}),0,-.092,0);
+      bumpMap:baseArt.texture,bumpScale:-.012,metalness:.25,roughness:.61}),0,-.092,0);
     baseTop.rotation.x=-Math.PI/2;
     // Date bands: graduated brass rings with engraved year plates on a
     // vertical year column, like the scale of an instrument.
@@ -284,7 +302,7 @@ window.researchScenes.family = function familyScenes(t) {
       for(let i=0;i<180;i++){const x=i/180*w;c.fillRect(x,0,i%15?4:8,i%15?h*.55:h);}
     });
     const bandGeo=new T.LatheGeometry([[2.1,-.012],[2.155,-.012],[2.155,.012],[2.1,.012],[2.1,-.012]].map(([r,y])=>new T.Vector2(r,y)),180);
-    const bandMat=new T.MeshStandardMaterial({color:0x8a6c45,metalness:.9,roughness:.38,map:tickArt.texture,bumpMap:tickArt.texture,bumpScale:1.2});
+    const bandMat=new T.MeshStandardMaterial({color:0xd0a361,metalness:.78,roughness:.38,map:tickArt.texture,bumpMap:tickArt.texture,bumpScale:-.012});
     const columnX=-2.32,columnZ=.33;
     const dateSections=[1640,1750,1850,1950,2023].map(year=>{
       const section=group(graph);
@@ -292,14 +310,17 @@ window.researchScenes.family = function familyScenes(t) {
       const text=brassPlate(section,[columnX-.52,0,columnZ+.02],.66,.25,String(year));
       if(!bare){
         rod(section,[columnX-.16,0,columnZ],[-2.1,0,.30],.018,metal(brassHex,.3));
-        box(section,[.12,.07,.07],darkBronze,[columnX-.13,0,columnZ+.0]);
+        box(section,[.12,.07,.07],darkBronze,[columnX-.13,0,columnZ]);
+        disk(section,.071,.126,spun,[columnX,0,columnZ],32);
+        disk(section,.075,.026,darkBronze,[columnX,0,columnZ],32);
       }
       return {section,year,line:band,text};
     });
     let column,front;
     if(!bare){
       rod(graph,[columnX,-.06,columnZ],[columnX,4.78,columnZ],.03,steel);
-      disk(graph,.13,.07,darkBronze,[columnX,-.06,columnZ],40);
+      disk(graph,.18,.078,spun,[columnX,-.14,columnZ],48);
+      disk(graph,.13,.081,darkBronze,[columnX,-.06,columnZ],40);
       bead(graph,.06,metal(brassHex,.25),[columnX,4.82,columnZ]);
       column=railControl(graph,[columnX,.18,columnZ],[columnX,4.62,columnZ],{rail:false,screenAt:[.3,.0,.3],tilt:0,size:[.56,.2]});
       front=railControl(graph,[-3.1,.17,1.91],[3.07,.17,1.91],{screenAt:[0,.4,.05],size:[.78,.26]});
@@ -332,7 +353,7 @@ window.researchScenes.family = function familyScenes(t) {
         pen.position.copy(pos[i]);pen.quaternion.identity();pen.scale.setScalar(knot);
         pen.updateMatrix();knots.setMatrixAt(i,pen.matrix);
         knots.setColorAt(i,col.copy(bronze).multiplyScalar(quiet&&!active?.3:1));
-        const size=active?.1:.058;
+        const size=active?.116:.074;
         pen.position.addScaledVector(face[i],knot*.72);
         pen.quaternion.setFromUnitVectors(UP,face[i]);pen.scale.setScalar(size);
         pen.updateMatrix();bezels.setMatrixAt(i,pen.matrix);enamel.setMatrixAt(i,pen.matrix);
@@ -374,7 +395,7 @@ window.researchScenes.family = function familyScenes(t) {
         shotStyle: activeMode==='ancestry' ? 'orbit' : activeMode==='flat' ? 'overhead' : 'eye',
         shot: { ...(activeMode==='ancestry' ? shot([0,2.6,.15],6.4,5.2,.69,.31)
           : activeMode==='flat' ? shot([0,.6,.03],6.6,5.6,.14,.86)
-          : shot([0,2.2,.04],6.9,6.7,.32,.22)), swing:Math.PI,phoneWidth:5.27 },
+          : shot([-.19,2.19,.04],7.3,6.62,.3,.265)), swing:Math.PI,phoneWidth:6.92 },
         grasp:({amount,variant})=>activeMode==='tree'&&variant<2?
           grip([-2.32,.18,.33],[-2.32,4.62,.33],amount):grip(...axis,amount),
         update({amount,variant}){

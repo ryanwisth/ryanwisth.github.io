@@ -1,39 +1,17 @@
-/* An articulated instrument fixed to the front of the current apparatus.
-   Face dimensions use millimetre-like local units. A sliding mount keeps
-   labels legible as the lens changes from a room view to a microscopic cutaway. */
+/* Physical console shared by the six exhibit walkthroughs. */
 window.createResearchInstrument = function(tools, world) {
   const {T, group, mesh, plate, box, plane, metal, polymer, disk, ring, makeTexture, decal, clamp} = tools;
-  // Mounting depth at each chapter's front edge, in that chapter's coordinates.
-  const mounts = {
-    paper: [2.86,1.64,1.84,1.48,1.40,1.42,2.83,2.83,1.82],
-    grader: [2.18,1.69,1.57,1.65,1.50,2.23,1.95],
-    phone: [1.25,1.25,1.53,1.25,1.5,1.24,1.23,1.24,1.52],
-    family: [2.08,2.08,2.14,1.62,1.87,2.08,1.44],
-    ledger: [2.01,1.99,2.02,1.62,1.79,1.9,1.96,1.91],
-    slot: [1.63,1.62,1.94,1.85,1.70,2.04,1.72,2.25,1.99]
-  };
-  // One console finish for every exhibit: the plinth's charcoal paint with a
-  // satin plaque trim (it was six different coloured dashboards).
-  const finishes = {
-    paper: [0x2f2e2d,0x9a958d,8], grader:[0x2f2e2d,0x9a958d,8],
-    phone: [0x2f2e2d,0x9a958d,8], family:[0x2f2e2d,0x9a958d,8],
-    ledger:[0x2f2e2d,0x9a958d,8], slot:[0x2f2e2d,0x9a958d,8]
-  };
   const anchor = { key: '', position: new T.Vector3(), quaternion: new T.Quaternion(), unit: 1 };
   const root = group(world);
   root.visible = false;
   const face = group(root);
-  const alloy = metal(0x88858a,.67), seal = polymer(0x24232b,.66);
-  const metalArm = metal(0x53525c,.73);
-  const arms = [-1,1].map(side => ({
-    side, sleeve: disk(root,1,1,metalArm,[0,0,0]), rod:disk(root,1,1,alloy,[0,0,0]),
-    joint:tools.bead(root,1,alloy,[0,0,0])
-  }));
-  const up = new T.Vector3(0,1,0);
+  const alloy = metal(tools.product(0xa9acb0),.46);
+  const seal = polymer(tools.product(0x081019),.8);
+  const gripMetal = metal(tools.product(0x6a573d),.5);
   const screen = makeTexture(2048,512);
   const ink = decal(screen.texture);
-  const dark = polymer(0x252632,.39);
-  const shell = polymer(tools.product(0x2f2e2d),.78), accent = metal(tools.product(0x9a958d),.38);
+  const dark = polymer(tools.product(0x283747),.5);
+  const shell = polymer(tools.product(0x182330),.78), accent = metal(tools.product(0xe6b46b),.38);
   const samples = [0x31bacb,0xcb618f,0xf4ca46,0xe45450,0x6aba72,0x6d81df,0x201c24,0xfffaed]
     .map(color => new T.MeshPhysicalMaterial({color,roughness:.26,clearcoat:.65}));
   const targets = [];
@@ -47,7 +25,7 @@ window.createResearchInstrument = function(tools, world) {
     // phone) instead of a dashboard panel.
     const w = narrow ? 352 : 940;
     const h = narrow ? 124 : 60;
-    const scale = Math.min((width-20)/w, narrow ? 1.0 : .82, height*(narrow ? .17 : .13)/h);
+    const scale = Math.min((width-20)/w, narrow ? 1.0 : .96, height*(narrow ? .17 : .13)/h);
     return { narrow,w,h,scale,space: h*scale*.82+18 };
   }
   // Plate coordinates use x/z on the face and +y for relief.
@@ -60,7 +38,7 @@ window.createResearchInstrument = function(tools, world) {
     slab(button,0,0,w,h,0,4,5,material,1);
     if (symbol) {
       const tex = makeTexture(160,128,(c)=>{
-        c.font='600 90px system-ui'; c.fillStyle='#fff6da';
+        c.font='700 96px system-ui'; c.fillStyle=command.action==='play'?'#131820':'#fff6da';
         c.textAlign='center'; c.textBaseline='middle';
         c.fillText(symbol,80,67);
       });
@@ -82,13 +60,11 @@ window.createResearchInstrument = function(tools, world) {
   function build(layout,state) {
     clear();
     const {w,h,narrow} = layout;
-    const [color, trim, radius] = finishes[state.key];
-    shell.color.setHex(color);
-    accent.color.setHex(trim);
+    const radius=9;
     anchor.key = '';
     back=group(face,[-w/2,0,-h/2]);
     slab(back,w/2,h/2,w,h,-17,8,radius,seal,1.6);
-    slab(back,w/2,h/2,w,h,-8,2,radius,accent,1);
+    slab(back,w/2,h/2,w+2,h+2,-8,2,radius,accent,1);
     slab(back,w/2,h/2,w,h,-5,4,radius,shell,1.4);
     for (const x of [10,w-10]) for(const z of [12,h-12]) {
       disk(back,3.5,1.4,alloy,[x,1,z],24);
@@ -97,7 +73,7 @@ window.createResearchInstrument = function(tools, world) {
     readWidth = narrow ? 326 : 300;
     readHeight = 44;
     const cx = narrow ? w/2 : 168, cz = narrow ? 29 : h/2;
-    slab(back,cx,cz,readWidth+7,readHeight+7,.5,1.5,6,alloy);
+    slab(back,cx,cz,readWidth+7,readHeight+7,.5,1.5,6,accent);
     slab(back,cx,cz,readWidth+4,readHeight+4,2,1,5,dark);
     plane(back,readWidth,readHeight,ink,[cx,4,cz]);
     const center = narrow ? 176 : 444, span = narrow ? 326 : 232;
@@ -136,7 +112,7 @@ window.createResearchInstrument = function(tools, world) {
     }
     play=key(T0+17,bottom,32,32,{action:'play'},'▶',accent);
     const pause=group(play,[0,5.5,0]);
-    for (const x of [-3.4,3.4])box(pause,[3,.35,13],alloy,[x,0,0]);
+    for (const x of [-3.4,3.4])box(pause,[3,.35,13],seal,[x,0,0]);
     play.userData.pause=pause;
     key(T1-56,bottom,32,32,{action:'previous'},'←');
     key(T1-16,bottom,32,32,{action:'next'},'→');
@@ -149,17 +125,17 @@ window.createResearchInstrument = function(tools, world) {
     const length=slider.end-slider.start;
     slab(back,slider.start+length/2,bottom,length+7,8,1,1,3,seal);
     track=box(back,[1,1.1,2],accent,[slider.start,3,bottom]);
-    for (let i=0;i<=20;i++)box(back,[.9,.4,i%5?3:6],seal,[slider.start+i*length/20,1,bottom-10]);
+    for (let i=0;i<=20;i++)box(back,[.9,.4,i%5?3:6],alloy,[slider.start+i*length/20,1,bottom-10]);
     knob = group(back,[slider.start,4,bottom]);
     disk(knob,13,4,seal,[0,0,0]);
     disk(knob,12,8,alloy,[0,4,0]);
     for (let i=0;i<32;i++) {
       const a=i*Math.PI/16;
-      box(knob,[.66,6,.9],metalArm,[11.95*Math.cos(a),4,11.95*Math.sin(a)]).rotation.y=-a;
+      box(knob,[.66,6,.9],gripMetal,[11.95*Math.cos(a),4,11.95*Math.sin(a)]).rotation.y=-a;
     }
     disk(knob,10.3,1.5,accent,[0,8,0]);
-    ring(knob,[0,8.8,0],8.1,.26,alloy);
-    box(knob,[1.4,.6,6],alloy,[0,9,-4.2]);
+    ring(knob,[0,8.8,0],8.1,.36,gripMetal);
+    box(knob,[1.8,.6,6],seal,[0,9,-4.2]);
     targets.push({command:{action:'scrub'},x:slider.start+length/2,z:bottom,w:length+30,h:40});
     displayKey = undefined;
   }
@@ -175,7 +151,7 @@ window.createResearchInstrument = function(tools, world) {
     const c=screen.context, w=readWidth, h=readHeight;
     c.setTransform(screen.image.width/w,0,0,screen.image.height/h,0,0);
     const light=c.createLinearGradient(0,0,w,h);
-    light.addColorStop(0,'#242630'); light.addColorStop(1,'#0b101a');
+    light.addColorStop(0,'#13232c'); light.addColorStop(1,'#08101a');
     c.fillStyle=light; c.fillRect(0,0,w,h);
     // Lit LCD readout, two lines: chapter (or the hovered key) and the
     // live value — the outcome sentence, or the measured rows as bars.
@@ -201,23 +177,17 @@ window.createResearchInstrument = function(tools, world) {
       const {strip,width}=label;
       const c=strip.context;
       c.setTransform(1440/width,0,0,180/26,0,0);
-      c.fillStyle='#282633'; c.fillRect(0,0,width,26);
+      c.fillStyle='#192533'; c.fillRect(0,0,width,26);
       c.fillStyle='#fff3df'; c.font='650 15px system-ui'; c.textAlign='center';
       const name=modes.length ? modes[variant]+'   '+(variant+1)+'/'+modes.length : range;
       c.fillText(name,width/2,18,width-12);
       strip.texture.needsUpdate=true;
     }
   }
-  function link(node,a,b,radius) {
-    node.position.copy(a).lerp(b,.5);
-    const delta=b.clone().sub(a);
-    node.scale.set(radius,delta.length(),radius);
-    node.quaternion.setFromUnitVectors(up,delta.normalize());
-  }
   function update(state,layout,stop,camera,vertical,distance,height,yaw) {
     root.visible = Boolean(state);
     if (!state) return;
-    const {w,h,scale,space,narrow}=layout;
+    const {scale,narrow}=layout;
     const signature = [state.key,state.id==='pixel',!!state.modes.length,narrow].join();
     if (signature!==configuration) {
       build(layout,state);
@@ -252,20 +222,6 @@ window.createResearchInstrument = function(tools, world) {
     face.scale.setScalar(unit*scale);
     face.quaternion.copy(anchor.quaternion);
     face.position.copy(anchor.position);
-    // The projection offset already raises the optical centre by half the ledge height.
-    const depth=mounts[state.key][state.index];
-    for (const {side,sleeve,rod,joint} of arms) {
-      // No articulated arms: the console stands on its own.
-      sleeve.visible = rod.visible = joint.visible = false;
-      continue;
-      const start=stop.point([side*1.36,-.22,depth-.16]);
-      const end=face.localToWorld(new T.Vector3(side*w*.31,-11,-h*.44));
-      const middle=start.clone().lerp(end,.57);
-      link(sleeve,start,middle,unit*2.0);
-      link(rod,middle,end,unit*1.45);
-      joint.position.copy(start);
-      joint.scale.setScalar(unit*8);
-    }
     caps.forEach((led,i)=>{led.visible=i===state.variant;});
     paint(state);
     const length=state.amount*(slider.end-slider.start);
@@ -279,8 +235,11 @@ window.createResearchInstrument = function(tools, world) {
       if (!button) continue;
       const disabled = (command.action==='previous' && !state.index) ||
         (command.action==='next' && state.index===state.total-1);
-      button.visible=!disabled;
-      button.position.y=command===held || command.mode===state.variant ? -.4 : command===active ? 3 : 1.5;
+      button.userData.disabled=disabled;
+      if (disabled || command.action==='previous' || command.action==='next') {
+        button.children[1].material.opacity = disabled ? .25 : 1;
+      }
+      button.position.y=disabled ? -.6 : command===held || command.mode===state.variant ? -.4 : command===active ? 3 : 1.5;
     }
   }
   function local(ray) {
@@ -295,7 +254,7 @@ window.createResearchInstrument = function(tools, world) {
     pick(ray) {
       const p=local(ray);
       if (!p) return;
-      return targets.find(({x,z,w,h,button})=>button?.visible!==false &&
+      return targets.find(({x,z,w,h,button})=>!button?.userData.disabled &&
         Math.abs(p.x-x)<=w/2 && Math.abs(p.z-z)<=h/2)?.command;
     },
     scrub(ray) {
@@ -307,7 +266,7 @@ window.createResearchInstrument = function(tools, world) {
     dispose() {
       clear();
       screen.texture.dispose();
-      for (const material of [ink,shell,accent,dark,seal,led,alloy,metalArm,...samples]) material.dispose();
+      for (const material of [ink,shell,accent,dark,seal,led,alloy,gripMetal,...samples]) material.dispose();
     }
   };
 };
