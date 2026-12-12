@@ -70,6 +70,7 @@
     if (!frame) {
       frame = document.createElement("iframe");
       frame.title = "Write-up";
+      if (STUDIO) frame.allowFullscreen = true;
       frame.addEventListener("load", loaded);
       dr.classList.add("rw-loading");
       frame.src = src;
@@ -156,6 +157,9 @@
   function close(opts) {
     if (!isOpen()) return;
     opened = false;
+    if (STUDIO && frame && frame.contentDocument) {
+      $$("video", frame.contentDocument).forEach(function (v) { v.pause(); });
+    }
     dr.setAttribute("aria-hidden", "true");
     tab.setAttribute("aria-expanded", "false");
     sync();

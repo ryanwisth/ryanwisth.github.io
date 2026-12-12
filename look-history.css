@@ -814,3 +814,33 @@ html[data-look="history"]:not(#_):not(#_) .vh-how.vh-sec { padding-top: 36px; }
   html[data-look="history"]:not(#_):not(#_) .vh-ftools .look-pick { position: static; }
   html[data-look="history"]:not(#_):not(#_) .vh-ftools .look-menu { right: auto; left: 0; max-width: calc(100vw - 40px); }
 }
+
+/* Studio films. Keep all controls off the caption band, even inside Read. */
+html[data-look="history"]:not(#_):not(#_) .vh-canvas > .hero-film {
+  margin: 14px 0 24px; padding: 0; width: 100%; background: none;
+}
+html[data-look="history"]:not(#_):not(#_) .vh-canvas > .hero-film .shot {
+  padding: 0; border: 0; overflow: visible; background: none;
+}
+html[data-look="history"]:not(#_):not(#_) .vh-canvas > .hero-film video { border-radius: 6px; }
+html[data-look="history"]:not(#_):not(#_) .vh-canvas > .hero-film .film-script { margin: 4px 0 0; padding: 0; }
+html[data-look="history"]:not(#_):not(#_) .vh-transport:is(.vid-bar, .vh-ctl) {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 6px; padding: 0;
+  margin: 8px 0 0; background: none; font: 400 14px/1 var(--vh-body);
+}
+html[data-look="history"]:not(#_):not(#_) .vh-transport .vh-seek {
+  flex: 1 1 48px; min-width: 36px; width: 0; margin: 0; height: 32px; accent-color: var(--vh-green);
+}
+html[data-look="history"]:not(#_):not(#_) .vh-transport .vh-time {
+  font-variant-numeric: tabular-nums; color: var(--vh-muted);
+}
+html[data-look="history"]:not(#_):not(#_) .vh-transport button.vh-full { padding: 0 7px; }
+html[data-look="history"]:not(#_):not(#_) .vh-transport :focus-visible {
+  outline: 2px solid var(--vh-green); outline-offset: 2px;
+}
+html[data-look="history"]:not(#_):not(#_) video:fullscreen { object-fit: contain; background: #000; }
+@media (max-width: 460px) {
+  html[data-look="history"]:not(#_):not(#_) .vh-transport:is(.vid-bar, .vh-ctl) button {
+    min-height: 38px; padding: 0 6px;
+  }
+}

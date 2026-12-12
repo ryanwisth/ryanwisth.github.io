@@ -7,7 +7,7 @@
    Tightened (Ryan's pick, Nov 23 2026): the toolbar is name, Projects, How I work, GitHub and a filled "Email me"; Dark/Light,
    the Style picker and "Pause motion" sit in the footer; the claim carries three figures from the facts list; the three
    starters are equal plates (picture, kicker, title, one sentence of their own description, one figure from their own text);
-   "How I build each one" sits right under them. Phones: no inspector and no site record; each plate opens its record inline.
+   "How I build each one" sits right under them. Phones and Read drawer: the overview film sits below the introduction, and each plate opens its record inline.
    Case pages: the write-up is a document canvas on the left; the project's inspector sits right and sticky (film, the
    result line, My rules / AI wrote / I tested, Added, its links, then "On this page" with the section in view marked).
    Phones: the record sits under the title, the outline folded under "On this page". 404: the toolbar and an empty inspector.
@@ -86,10 +86,62 @@
     return h;
   }
 
+  /* The main player and on-demand project previews share the same transport.
+     Leave controls below the picture so the embedded captions stay legible. */
+  function transport(v, bar, start) {
+    if (!bar || bar.querySelector('.vh-seek')) return;
+    var seek = el('input', 'vh-seek'), time = el('span', 'vh-time');
+    seek.type = 'range'; seek.min = '0'; seek.step = '0.1'; seek.value = '0';
+    seek.setAttribute('aria-label', 'Seek in film');
+    function stamp(n) {
+      n = Math.floor(n);
+      return Math.floor(n / 60) + ':' + ('0' + n % 60).slice(-2);
+    }
+    function update() {
+      var ready = Number.isFinite(v.duration) && v.duration > 0;
+      seek.disabled = !ready;
+      if (ready) seek.max = v.duration;
+      seek.value = v.currentTime;
+      time.textContent = stamp(v.currentTime);
+      seek.setAttribute('aria-valuetext', time.textContent + (ready ? ' of ' + stamp(v.duration) : ''));
+    }
+    seek.addEventListener('input', function () { v.currentTime = Number(seek.value); update(); });
+    ['durationchange', 'timeupdate', 'emptied'].forEach(function (ev) { v.addEventListener(ev, update); });
+    update();
+    // Native controls can change the audio setting in fullscreen.
+    var sound = q('.vid-sound', bar);
+    if (sound) v.addEventListener('volumechange', function () {
+      sound.setAttribute('aria-pressed', String(!v.muted));
+      sound.textContent = v.muted ? 'Play with sound' : 'Mute';
+    });
+    bar.classList.add('vh-transport');
+    bar.appendChild(seek); bar.appendChild(time);
+    var standard = d.fullscreenEnabled && v.requestFullscreen;
+    if (!standard && !v.webkitEnterFullscreen) return;
+    var full = el('button', 'vh-full', '<svg width="18" height="18" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 8V3h5m4 0h5v5m0 4v5h-5m-4 0H3v-5"/></svg>');
+    full.type = 'button'; full.title = 'Full screen'; full.setAttribute('aria-label', 'Full screen');
+    full.addEventListener('click', function () {
+      if (!v.readyState && v.paused) start();
+      if (standard) {
+        v.requestFullscreen().catch(function () { v.controls = false; });
+      } else {
+        try { v.webkitEnterFullscreen(); } catch (err) {
+          if (!v.readyState) v.addEventListener('loadedmetadata', function () {
+            try { v.webkitEnterFullscreen(); } catch (e) { /* retry on the next tap */ }
+          }, { once: true });
+        }
+      }
+    });
+    v.addEventListener('fullscreenchange', function () { v.controls = d.fullscreenElement === v; });
+    // The browser handles clicks on the native full-screen controls.
+    v.addEventListener('click', function (e) { if (v.controls) e.stopImmediatePropagation(); }, true);
+    bar.appendChild(full);
+  }
+
   /* one project film: the history twin, poster first, two plain buttons (the labels the look already uses) */
   function film(page, label) {
     var f = el('figure', 'vh-film'), fr = el('div', 'vh-frame'), v = d.createElement('video');
-    v.setAttribute('playsinline', ''); v.muted = true; v.preload = 'none'; v.width = 960; v.height = 540;
+    v.setAttribute('playsinline', ''); v.muted = true; v.preload = 'none'; v.width = 1920; v.height = 1080;
     v.setAttribute('poster', 'img/film-' + page + '-history.jpg'); var src = 'video/film-' + page + '-history.mp4';
     v.setAttribute('aria-label', label);
     fr.appendChild(v); f.appendChild(fr);
@@ -103,6 +155,7 @@
     v.addEventListener('click', function () { if (v.paused) go(); else v.pause(); });
     v.addEventListener('play', sync); v.addEventListener('pause', sync); v.addEventListener('volumechange', sync);
     bar.appendChild(snd); bar.appendChild(play); f.appendChild(bar);
+    transport(v, bar, go);
     sync();
     return f;
   }
@@ -143,7 +196,18 @@
     var main = q('main'), top = q('.topbar');
     if (top) { top.classList.add('vh-tool'); toolbar(top); }
     if (!main) return;
+    qa('.hero-film video, .case-film video', main).forEach(function (v) {
+      var bar = q('.vid-bar', v.parentNode);
+      transport(v, bar, function () { q('.vid-toggle', bar).click(); });
+    });
     if (q('body.case')) { casePage(main); return; }
+    // Only one inline film can be audible at a time in the project list.
+    main.addEventListener('play', function (e) {
+      if (e.target.nodeName !== 'VIDEO') return;
+      qa('video', main).forEach(function (other) {
+        if (other !== e.target && !other.paused) other.pause();
+      });
+    }, true);
     if (q('.lead-hero')) homePage(main);
   });
 
@@ -370,7 +434,7 @@
     function focusObj(o) { var a = o.key === 'site' ? null : q('.vh-pname a', o.node); (a || o.node).focus(); }
     cv.addEventListener('keydown', function (e) {
       if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
-      if (e.target.closest('video, .vh-inline, button, details')) return;
+      if (e.target.closest('video, .vh-inline, button, details, input')) return;
       var i = -1; objs.forEach(function (o, j) { if (o.node.contains(e.target)) i = j; });
       if (i < 0) return;
       var j = Math.max(0, Math.min(objs.length - 1, i + (e.key === 'ArrowDown' ? 1 : -1)));
@@ -386,11 +450,16 @@
 
     var first = P.filter(function (p) { return p.starter; })[0];
     function place() {
+      // Fullscreen widens the drawer iframe. Moving its active video into
+      // the desktop inspector would immediately exit fullscreen.
+      if (d.fullscreenElement || q('video', H.film).webkitDisplayingFullscreen) return;
       if (wide.matches) {
+        if (H.film.parentNode !== site) site.insertBefore(H.film, fl);
         if (site.parentNode !== box) { box.replaceChildren(); I.clear(); }
-        curKey = null; select(first ? first.page : 'site');
+        curKey = null; select(first && !r.classList.contains('rw-read') ? first.page : 'site');
       } else {
-        /* phones: the hero's three figures stand in for the site record (no film box under the claim) */
+        /* The Read drawer is always narrower than the inspector breakpoint. */
+        if (r.classList.contains('rw-read') && H.film.parentNode !== cv) cv.insertBefore(H.film, fs);
         if (site.parentNode) site.remove(); I.clear(); box.replaceChildren(); curKey = null;
         objs.forEach(function (o) { o.node.classList.remove('vh-cur'); }); sel.hidden = true;
       }
